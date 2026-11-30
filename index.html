@@ -3,63 +3,203 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>fuzzonaut · work in progress</title>
-  <meta name="description" content="Fuzzonaut's corner of the internet: math, machine learning, games and side projects. Under construction.">
+  <title>fuzzonaut · a little solar system</title>
+  <meta name="description" content="Fuzzonaut's corner of the internet: a little solar system of games, projects and silly little blogs about math, machine learning and side projects.">
   <meta name="theme-color" content="#05060b">
   <meta property="og:title" content="fuzzonaut.me">
-  <meta property="og:description" content="Under construction. Currently down a rabbit hole.">
+  <meta property="og:description" content="A humble internet traveller's little solar system. Pick a planet.">
   <meta property="og:url" content="https://fuzzonaut.me/">
   <meta property="og:type" content="website">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%2305060b'/%3E%3Ccircle cx='5' cy='5' r='1.6' fill='%23ffae5c'/%3E%3Ccircle cx='11' cy='5' r='1.6' fill='%23ff7aa8'/%3E%3Ccircle cx='5' cy='11' r='1.6' fill='%23ff7aa8'/%3E%3Ccircle cx='11' cy='11' r='1.6' fill='%23a98bff'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=4">
-  <script src="main.js?v=4" defer></script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%2305060b'/%3E%3Ccircle cx='8' cy='8' r='4.2' fill='%23ffc93c'/%3E%3Ccircle cx='13' cy='4' r='1.5' fill='%237c5cff'/%3E%3Ccircle cx='3' cy='12.5' r='1.3' fill='%231fb5a5'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="main.js?v=5" defer></script>
+  <noscript><style>.stage, .hint { display: none !important; } .panel { position: static !important; transform: none !important; opacity: 1 !important; visibility: visible !important; margin: 2rem auto; } .panel section[hidden] { display: block !important; } .panel-close, .panel-hop { display: none !important; }</style></noscript>
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
 
-  <div id="astronaut" aria-hidden="true"></div>
+  <main class="stage" id="stage">
+    <svg class="orbits" id="orbits" aria-hidden="true"></svg>
 
-  <button class="blackhole" id="blackhole" type="button" aria-label="Black hole" aria-expanded="false" aria-controls="portal">
-    <span class="bh-disk"></span>
-    <span class="bh-lens"></span>
-    <span class="bh-core"></span>
-  </button>
-  <aside class="card portal" id="portal" inert>
-    <p class="label reveal" style="--i:0">event horizon</p>
-    <p class="reveal" style="--i:1">nothing past this point yet. for now, enjoy</p>
-    <a class="portal-link reveal" style="--i:2" href="https://fuzzonaut.itch.io" target="_blank" rel="noopener">fuzzonaut.itch.io ↗</a>
-  </aside>
+    <div class="sun" id="sun">
+      <svg class="sun-art" viewBox="-100 -100 200 200" aria-hidden="true">
+        <circle class="halo h3" r="98"/>
+        <circle class="halo h2" r="78"/>
+        <circle class="halo h1" r="61"/>
+        <circle r="46" fill="#ffb229"/>
+        <circle r="41" fill="#ffc93c"/>
+        <circle cx="-15" cy="-26" r="7.5" fill="#ffdb6e"/>
+        <circle cx="3" cy="-33" r="3.8" fill="#ffdb6e"/>
+        <circle cx="19" cy="21" r="5" fill="#ffa21f"/>
+        <circle cx="5" cy="31" r="3" fill="#ffa21f"/>
+      </svg>
+      <h1 class="sun-name">fuzzonaut<span class="sr-only">: a little solar system</span></h1>
+    </div>
 
-  <main>
-    <section class="hero">
-      <h1 class="sr-only">WIP: fuzzonaut.me is under construction</h1>
-      <div class="hero-inner">
-        <div id="wip">
-          <noscript><p class="wip-fallback">WIP</p></noscript>
-        </div>
-        <p class="caption" aria-hidden="true">fuzzonaut.me is under construction<span class="caret">_</span></p>
-      </div>
-      <a class="cue" href="#about">
-        <span>who am i</span>
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <nav class="planets" aria-label="Planets">
+      <a class="planet" href="#about" data-id="about" style="--c:#1fb5a5;--c-hi:#62dccc;--shade:#5b6fd8">
+        <span class="body">
+          <svg viewBox="-50 -50 100 100" aria-hidden="true">
+            <clipPath id="clip-about"><circle r="46"/></clipPath>
+            <g clip-path="url(#clip-about)">
+              <circle r="46" fill="#1fb5a5"/>
+              <path d="M-30 -20C-20 -32 -2 -30 4 -20C10 -10 -4 -4 -12 2C-20 8 -34 4 -36 -6C-38 -12 -34 -16 -30 -20Z" fill="#8ad66b"/>
+              <path d="M14 10C24 4 40 10 38 22C36 32 20 38 12 30C6 24 8 14 14 10Z" fill="#8ad66b"/>
+              <path d="M-8 30C-2 28 4 32 2 38C0 42 -10 42 -12 37C-13 34 -11 31 -8 30Z" fill="#8ad66b"/>
+              <g fill="#fff" opacity=".92">
+                <rect x="-32" y="14" width="27" height="7" rx="3.5"/><circle cx="-24" cy="14.5" r="5"/><circle cx="-15.5" cy="13" r="6.5"/>
+                <rect x="5" y="-27" width="23" height="6" rx="3"/><circle cx="11" cy="-27" r="4"/><circle cx="18.5" cy="-28.5" r="5.5"/>
+                <rect x="-5" y="-3" width="17" height="5" rx="2.5"/><circle cx="0.5" cy="-3" r="3.2"/><circle cx="6" cy="-4" r="4"/>
+              </g>
+              <g class="shade">
+                <path class="dark" d="M-15 -43.5A46 46 0 1 1 -15 43.5A46 46 0 0 0 -15 -43.5Z"/>
+                <path d="M4 -45.8A46 46 0 1 0 4 45.8A46 46 0 0 1 4 -45.8Z" fill="#fff" opacity=".25"/>
+              </g>
+            </g>
+          </svg>
+        </span>
+        <span class="tag">about</span>
       </a>
+
+      <a class="planet" href="#blog" data-id="blog" style="--c:#ff6b81;--c-hi:#ff9aaa;--shade:#a86ad8">
+        <span class="body">
+          <svg viewBox="-50 -50 100 100" aria-hidden="true">
+            <clipPath id="clip-blog"><circle r="46"/></clipPath>
+            <clipPath id="ring-front"><rect x="-100" y="0" width="200" height="60"/></clipPath>
+            <g transform="rotate(-16)">
+              <ellipse rx="80" ry="17" fill="none" stroke="#ffd6a5" stroke-width="7"/>
+              <ellipse rx="66" ry="13" fill="none" stroke="#ffb38a" stroke-width="3"/>
+            </g>
+            <g clip-path="url(#clip-blog)">
+              <circle r="46" fill="#ff6b81"/>
+              <path d="M-50 -26Q0 -20 50 -26V-18Q0 -12 -50 -18Z" fill="#ff8a9b"/>
+              <path d="M-50 -4Q0 2 50 -4V8Q0 14 -50 8Z" fill="#e9566f"/>
+              <path d="M-50 22Q0 28 50 22V28Q0 34 -50 28Z" fill="#ff8a9b"/>
+              <g class="shade">
+                <path class="dark" d="M-15 -43.5A46 46 0 1 1 -15 43.5A46 46 0 0 0 -15 -43.5Z"/>
+                <path d="M4 -45.8A46 46 0 1 0 4 45.8A46 46 0 0 1 4 -45.8Z" fill="#fff" opacity=".25"/>
+              </g>
+            </g>
+            <g transform="rotate(-16)" clip-path="url(#ring-front)">
+              <ellipse rx="80" ry="17" fill="none" stroke="#ffd6a5" stroke-width="7"/>
+              <ellipse rx="66" ry="13" fill="none" stroke="#ffb38a" stroke-width="3"/>
+            </g>
+          </svg>
+        </span>
+        <span class="tag">blog</span>
+      </a>
+
+      <a class="planet" href="#projects" data-id="projects" style="--c:#7c5cff;--c-hi:#a993ff;--shade:#9a84e6">
+        <span class="body">
+          <svg viewBox="-50 -50 100 100" aria-hidden="true">
+            <clipPath id="clip-projects"><circle r="46"/></clipPath>
+            <g clip-path="url(#clip-projects)">
+              <circle r="46" fill="#7c5cff"/>
+              <circle cx="-16" cy="-16" r="10" fill="#9277ff"/><circle cx="-14.5" cy="-14.5" r="8" fill="#6041e6"/>
+              <circle cx="15" cy="-4" r="7" fill="#9277ff"/><circle cx="16" cy="-3" r="5.5" fill="#6041e6"/>
+              <circle cx="-5" cy="19" r="8" fill="#9277ff"/><circle cx="-4" cy="20" r="6.2" fill="#6041e6"/>
+              <circle cx="23" cy="23" r="4.5" fill="#9277ff"/><circle cx="23.8" cy="23.8" r="3.3" fill="#6041e6"/>
+              <circle cx="-30" cy="8" r="4.5" fill="#9277ff"/><circle cx="-29.2" cy="8.8" r="3.3" fill="#6041e6"/>
+              <circle cx="6" cy="-31" r="4.5" fill="#9277ff"/><circle cx="6.8" cy="-30.2" r="3.3" fill="#6041e6"/>
+              <g class="shade">
+                <path class="dark" d="M-15 -43.5A46 46 0 1 1 -15 43.5A46 46 0 0 0 -15 -43.5Z"/>
+                <path d="M4 -45.8A46 46 0 1 0 4 45.8A46 46 0 0 1 4 -45.8Z" fill="#fff" opacity=".25"/>
+              </g>
+            </g>
+          </svg>
+        </span>
+        <span class="moon" style="--m:#ffd166"></span>
+        <span class="moon" style="--m:#5ee6c8"></span>
+        <span class="moon" style="--m:#ff9ecb"></span>
+        <span class="moon" style="--m:#9fd3ff"></span>
+        <span class="tag">projects</span>
+      </a>
+
+      <a class="planet" href="#games" data-id="games" style="--c:#ff9f43;--c-hi:#ffc078;--shade:#c86a9a">
+        <span class="body">
+          <svg viewBox="-50 -50 100 100" aria-hidden="true">
+            <clipPath id="clip-games"><circle r="46"/></clipPath>
+            <g clip-path="url(#clip-games)">
+              <circle r="46" fill="#ff9f43"/>
+              <path d="M-50 -36Q0 -31 50 -36V-29Q0 -24 -50 -29Z" fill="#ffbe76"/>
+              <path d="M-50 -17Q0 -11 50 -17V-6Q0 0 -50 -6Z" fill="#f07f3a"/>
+              <path d="M-50 2Q0 7 50 2V8Q0 13 -50 8Z" fill="#ffd29a"/>
+              <path d="M-50 14Q0 20 50 14V27Q0 33 -50 27Z" fill="#f07f3a"/>
+              <path d="M-50 34Q0 38 50 34V40Q0 44 -50 40Z" fill="#ffbe76"/>
+              <ellipse cx="-12" cy="20" rx="11" ry="6.5" fill="#e4513a"/>
+              <ellipse cx="-12.5" cy="19.5" rx="6.5" ry="3.6" fill="#ff7a59"/>
+              <g class="shade">
+                <path class="dark" d="M-15 -43.5A46 46 0 1 1 -15 43.5A46 46 0 0 0 -15 -43.5Z"/>
+                <path d="M4 -45.8A46 46 0 1 0 4 45.8A46 46 0 0 1 4 -45.8Z" fill="#fff" opacity=".25"/>
+              </g>
+            </g>
+          </svg>
+        </span>
+        <span class="tag">games</span>
+      </a>
+    </nav>
+  </main>
+
+  <p class="hint" id="hint">pick a planet</p>
+
+  <aside class="panel" id="panel" aria-labelledby="panel-title" hidden>
+    <a class="panel-close" href="#" id="panel-close">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      back to the sun
+    </a>
+
+    <section id="about" data-for="about" style="--c:#1fb5a5;--c-hi:#62dccc" hidden>
+      <h2 tabindex="-1">about</h2>
+      <p>Hello there! My name is Fuzzonaut. I'm a humble internet traveller and this place will be my little playground. I make games, little projects and write silly little blogs similar to this intro.</p>
+      <p>This place was abandoned for a year and now I've decided to rebuild it and hopefully not let it rot again. Hopefully I will come up with more fun stuff.</p>
+      <h3>where to find me</h3>
+      <ul class="links">
+        <li><a class="pill" href="https://github.com/Fuzzonaut" target="_blank" rel="noopener">github <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 16L16 8M9 8h7v7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+        <li><a class="pill" href="https://fuzzonaut.itch.io" target="_blank" rel="noopener">itch.io <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 16L16 8M9 8h7v7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+      </ul>
+      <p class="aside">a proper way to send me a message is still in orbit.</p>
     </section>
 
-    <section class="about" id="about">
-      <article class="card about-card">
-        <p class="label reveal" style="--i:0">incoming transmission</p>
-        <h2 class="reveal" style="--i:1">Fuzzonaut</h2>
-        <p class="reveal" style="--i:2">
-          Hello there! My name is Fuzzonaut. I'm a humble internet traveller and this place will be my little
-          playground. I make games, little projects and write silly little blogs similar to this intro.
-        </p>
-        <p class="reveal" style="--i:3">
-          This place was abandoned for a year and now I've decided to rebuild it and hopefully not let it rot
-          again. Enjoy the silly little astronaut for now. Hopefully I will come up with more fun stuff.
-        </p>
-        <p class="signoff reveal" style="--i:4">the rest of the site is still in orbit. check back soon.</p>
-      </article>
+    <section id="blog" data-for="blog" style="--c:#ff6b81;--c-hi:#ff9aaa" hidden>
+      <h2 tabindex="-1">blog</h2>
+      <p>silly little blogs about math, machine learning, games and whatever side project i'm stuck on.</p>
+      <div class="empty">
+        <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><rect x="14" y="8" width="36" height="46" rx="6" fill="#ffd6a5"/><rect x="21" y="18" width="22" height="4" rx="2" fill="#ff8a9b"/><rect x="21" y="27" width="16" height="4" rx="2" fill="#ffb38a"/><rect x="21" y="36" width="19" height="4" rx="2" fill="#ffb38a"/><path d="M46 52a9 9 0 1 1 9-12a7 7 0 1 0 -9 12Z" fill="#ff6b81"/></svg>
+        <p>no posts have landed yet. the first one is still being written.</p>
+      </div>
     </section>
-  </main>
+
+    <section id="projects" data-for="projects" style="--c:#7c5cff;--c-hi:#a993ff" hidden>
+      <h2 tabindex="-1">projects</h2>
+      <p>things i've built. four of them are public, so each one gets a moon.</p>
+      <ul class="repos">
+        <li style="--m:#ffd166"><a href="https://github.com/Fuzzonaut/ECG_Classification" target="_blank" rel="noopener"><span class="repo">ECG_Classification</span><span class="what">my first deep learning project, made for erasmus. cleaned up later, with results and weights.</span></a></li>
+        <li style="--m:#5ee6c8"><a href="https://github.com/Fuzzonaut/DinoV2_IDH" target="_blank" rel="noopener"><span class="repo">DinoV2_IDH</span><span class="what">predicting IDH status from MRI.</span></a></li>
+        <li style="--m:#ff9ecb"><a href="https://github.com/Fuzzonaut/fuzzonaut-monitoring" target="_blank" rel="noopener"><span class="repo">fuzzonaut-monitoring</span><span class="what">uptime monitoring with aws ec2, lambda, cloudwatch and sns.</span></a></li>
+        <li style="--m:#9fd3ff"><a href="https://github.com/Fuzzonaut/ggj2026" target="_blank" rel="noopener"><span class="repo">ggj2026</span><span class="what">my global game jam 2026 entry.</span></a></li>
+      </ul>
+      <ul class="links">
+        <li><a class="pill" href="https://github.com/Fuzzonaut" target="_blank" rel="noopener">everything on github <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 16L16 8M9 8h7v7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+      </ul>
+    </section>
+
+    <section id="games" data-for="games" style="--c:#ff9f43;--c-hi:#ffc078" hidden>
+      <h2 tabindex="-1">games</h2>
+      <p>the games i make live on itch.io. go play something.</p>
+      <ul class="links">
+        <li><a class="pill" href="https://fuzzonaut.itch.io" target="_blank" rel="noopener">fuzzonaut.itch.io <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 16L16 8M9 8h7v7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+      </ul>
+      <p class="aside">the code for my global game jam 2026 entry orbits the <a href="#projects">projects planet</a>.</p>
+    </section>
+
+    <nav class="panel-hop" aria-label="Other planets">
+      <a href="#about" data-hop="about" style="--c:#1fb5a5">about</a>
+      <a href="#blog" data-hop="blog" style="--c:#ff6b81">blog</a>
+      <a href="#projects" data-hop="projects" style="--c:#7c5cff">projects</a>
+      <a href="#games" data-hop="games" style="--c:#ff9f43">games</a>
+    </nav>
+  </aside>
 </body>
 </html>
