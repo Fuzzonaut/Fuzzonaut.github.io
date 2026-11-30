@@ -4,94 +4,53 @@
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canvas = document.getElementById('sky');
   const ctx = canvas.getContext('2d');
-  const wipBox = document.getElementById('wip');
-  const astro = document.getElementById('astronaut');
-  const root = document.documentElement;
-  const hole = document.getElementById('blackhole');
-  const portal = document.getElementById('portal');
+  const stage = document.getElementById('stage');
+  const orbitSvg = document.getElementById('orbits');
+  const sun = document.getElementById('sun');
+  const panel = document.getElementById('panel');
+  const sections = [...panel.querySelectorAll('section[data-for]')];
+  const hops = [...panel.querySelectorAll('[data-hop]')];
+  const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  // ---------- WIP bitmap: blocky letters, each cell rendered as SUB x SUB dots ----------
-  const GLYPHS = {
-    W: [
-      'XX.........XX',
-      'XX.........XX',
-      'XX....X....XX',
-      'XX...XXX...XX',
-      'XX..XX.XX..XX',
-      'XX.XX...XX.XX',
-      'XXXX.....XXXX',
-      'XXX.......XXX',
-      'XX.........XX',
-    ],
-    I: [
-      'XXXXXX',
-      'XXXXXX',
-      '..XX..',
-      '..XX..',
-      '..XX..',
-      '..XX..',
-      '..XX..',
-      'XXXXXX',
-      'XXXXXX',
-    ],
-    P: [
-      'XXXXXXXX.',
-      'XXXXXXXXX',
-      'XX.....XX',
-      'XX.....XX',
-      'XXXXXXXXX',
-      'XXXXXXXX.',
-      'XX.......',
-      'XX.......',
-      'XX.......',
-    ],
-  };
-  const WORD = 'WIP';
-  const GAP = 2;
-  const SUB = 2;
-  const ROWS = GLYPHS.W.length;
+  panel.hidden = false; // visibility is driven by .open from here on
 
-  // Palette across the word: amber -> pink -> violet
-  const STOPS = [[255, 174, 92], [255, 122, 168], [169, 139, 255]];
-  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-  const paletteAt = (t) => (t < 0.5 ? mix(STOPS[0], STOPS[1], t * 2) : mix(STOPS[1], STOPS[2], (t - 0.5) * 2));
+  // ---------- planets ----------
+  // Orbit is a fraction between the innermost and outermost orbit; size is a fraction of the short viewport side.
+  // Periods in seconds. Start angles spread them around the sun on first load.
+  const PLANETS = [
+    { id: 'about',    orbit: 0,    size: 0.068, period: 46,  start: 0.6 },
+    { id: 'blog',     orbit: 0.33, size: 0.062, period: 70,  start: 3.0 },
+    { id: 'projects', orbit: 0.66, size: 0.078, period: 98,  start: 4.3 },
+    { id: 'games',    orbit: 1,    size: 0.112, period: 136, start: 1.75 },
+  ].map((p) => {
+    const el = document.querySelector(`.planet[data-id="${p.id}"]`);
+    const ring = document.createElementNS(SVG_NS, 'ellipse');
+    ring.style.setProperty('--c', el.style.getPropertyValue('--c'));
+    orbitSvg.appendChild(ring);
+    return {
+      ...p,
+      el,
+      ring,
+      shade: el.querySelector('.shade'),
+      moons: [...el.querySelectorAll('.moon')].map((m, i, all) => ({
+        el: m,
+        angle: (i / all.length) * Math.PI * 2,
+        speed: 0.00055 - i * 0.00007,
+      })),
+      angle: p.start,
+      x: 0, y: 0, px: 0, rx: 0, ry: 0,
+    };
+  });
+  const byId = Object.fromEntries(PLANETS.map((p) => [p.id, p]));
 
-  const dots = [];
-  let cols = 0;
-  for (const ch of WORD) {
-    const glyph = GLYPHS[ch];
-    glyph.forEach((row, r) => {
-      for (let c = 0; c < row.length; c++) {
-        if (row[c] !== 'X') continue;
-        for (let sy = 0; sy < SUB; sy++) {
-          for (let sx = 0; sx < SUB; sx++) {
-            dots.push({ gx: (cols + c) * SUB + sx, gy: r * SUB + sy });
-          }
-        }
-      }
-    });
-    cols += glyph[0].length + GAP;
-  }
-  cols -= GAP;
-  const GRID_W = cols * SUB;
-  wipBox.style.aspectRatio = `${cols} / ${ROWS}`;
-
-  for (const d of dots) {
-    const [r, g, b] = paletteAt(d.gx / (GRID_W - 1));
-    d.color = `rgb(${r},${g},${b})`;
-    d.delay = reduceMotion ? 0 : 200 + Math.random() * 1400; // ms before it starts flying home
-    d.x = d.y = d.vx = d.vy = 0;
-    d.hx = d.hy = 0;
-  }
-
-  // ---------- stars ----------
+  // ---------- stars (the incumbent starfield, kept as is) ----------
   const STAR_MAX = 700;
   const stars = Array.from({ length: STAR_MAX }, () => {
     const warm = Math.random() < 0.12;
     return {
       x: Math.random(),
       y: Math.random(),
-      z: 0.15 + Math.random() ** 2 * 0.85, // depth: most stars far away
+      z: 0.15 + Math.random() ** 2 * 0.85,
       r: 0.3 + Math.random() * 1.1,
       phase: Math.random() * Math.PI * 2,
       speed: 0.0006 + Math.random() * 0.0018,
@@ -100,100 +59,16 @@
   });
 
   // ---------- state ----------
-  let W = 0, H = 0, dpr = 1;
-  let step = 0, dotR = 0;
-  let starCount = 0;
-  let pointer = null;               // {x, y} in client coords, null when absent
-  let smoothPointer = { x: 0, y: 0 }; // for star parallax
-  let laidOut = false;
+  let W = 0, H = 0, dpr = 1, starCount = 0;
+  let cx = 0, cy = 0, sunR = 0, tilt = 0.46, portrait = false;
+  let pointer = null;
+  const smoothPointer = { x: 0, y: 0 };
   let shooting = null;
   let nextShooting = 4000 + Math.random() * 6000;
-  let portalOpen = false;
-  let gravity = 0;                  // 0..1, how hard the black hole pulls on stars
-  let bhX = 0, bhY = 0;             // black hole centre in client coords
-  const BH_REACH = 320;
-
-  // ---------- pixel-art astronaut in a Manned Maneuvering Unit ----------
-  // One char per pixel; '.' is transparent. Nozzles (D) sit at rows 4 and 21 on both edges.
-  const SPRITE = [
-    '.........KKKKKKKK.........',
-    '.......KKWWWWWWWWKK.......',
-    '.......KWWWWWWWWWWK.......',
-    '.KKKKKKWKKKKKKKKKKwKKKKKK.',
-    'DKGGGgKWKVvvVVVVVKwKgGGGKD',
-    'KKGGGgKWKVvVVVVVVKwKgGGGKK',
-    '.KggGgKWKVVVVVVVVKwKgGggK.',
-    '.KGGGgKWKVVVVVVpVKwKgGGGK.',
-    '.KGGGgKWWKKKKKKKKwwKgGGGK.',
-    '.KGGGgKwwwwwwwwwwwwKgGGGK.',
-    '.KGGKKKKKGGGGGGGGKKKKKGGK.',
-    '.KGGKWWwKWWWWWWWWKwWWKGGK.',
-    '.KggKWWwKKKKKKKKKKwWWKggK.',
-    '.KKKKWWwKKDDDDDGKKwWWKKKK.',
-    '.KOKKWWwKKOBDpDDKKwWWKKOK.',
-    '.KDKKGGgKKDDDDDGKKgGGKKDK.',
-    '.KDKKGGgKKKKKKKKKKgGGKKDK.',
-    '.KKKKKKKKWWWWWWWWKKKKKKKK.',
-    '.KggggggKGGGGGGGGKggggggK.',
-    '.KKKKKKKKwwwwwwwwKKKKKKKK.',
-    'KKGGGgKwwwwwwwwwwwwKgGGGKK',
-    'DKGGGgKKKKKKKKKKKKKKgGGGKD',
-    '.KKKKKKKWWWwKKwWWWKKKKKKK.',
-    '.......KOOOOKKOOOOK.......',
-    '.......KWWWwKKwWWWK.......',
-    '.......KWWWwKKwWWWK.......',
-    '.......KGGGGKKGGGGK.......',
-    '.......KDDDDKKDDDDK.......',
-    '.......KDDDDKKDDDDK.......',
-    '.......KKKKKKKKKKKK.......',
-  ];
-  const SPRITE_PALETTE = {
-    K: '#14162a', W: '#f3f0ea', w: '#bdb8c9', G: '#8f94a8', g: '#5b6078', D: '#3a3f55',
-    V: '#2a2350', v: '#ffae5c', p: '#ff7aa8', O: '#ffae5c', B: '#a98bff',
-  };
-  const NOZZLE_ROWS = [4, 21];
-  const JET_PAD = 4; // transparent columns on each side for thruster puffs
-  const SPRITE_W = SPRITE[0].length;
-
-  const body = document.createElement('canvas');
-  body.width = SPRITE_W;
-  body.height = SPRITE.length;
-  const bctx = body.getContext('2d');
-  SPRITE.forEach((row, y) => {
-    for (let x = 0; x < row.length; x++) {
-      if (row[x] === '.') continue;
-      bctx.fillStyle = SPRITE_PALETTE[row[x]];
-      bctx.fillRect(x, y, 1, 1);
-    }
-  });
-
-  const sprite = document.createElement('canvas');
-  sprite.width = SPRITE_W + JET_PAD * 2;
-  sprite.height = SPRITE.length;
-  sprite.style.width = `calc(var(--px) * ${sprite.width})`;
-  sprite.style.height = `calc(var(--px) * ${sprite.height})`;
-  const sctx = sprite.getContext('2d');
-  astro.appendChild(sprite);
-
-  // Thrusters fire on the side opposite to travel; intensity 0..1
-  function drawSprite(jetLeft, jetRight) {
-    sctx.clearRect(0, 0, sprite.width, sprite.height);
-    sctx.drawImage(body, JET_PAD, 0);
-    for (const [power, nozzleX, dir] of [[jetLeft, JET_PAD, -1], [jetRight, JET_PAD + SPRITE_W - 1, 1]]) {
-      if (power < 0.05) continue;
-      for (const y of NOZZLE_ROWS) {
-        sctx.fillStyle = `rgba(223,232,255,${power.toFixed(2)})`;
-        sctx.fillRect(dir < 0 ? nozzleX - 2 : nozzleX + 1, y, 2, 1);
-        if (power > 0.4) {
-          sctx.fillStyle = `rgba(223,232,255,${(power * 0.45).toFixed(2)})`;
-          sctx.fillRect(dir < 0 ? nozzleX - 4 : nozzleX + 3, y, 1, 1);
-        }
-      }
-    }
-  }
-  drawSprite(0, 0);
-
-  const astroState = { x: 0, y: 0, vx: 0, vy: 0, halfW: 0, halfH: 0 };
+  let timeScale = 1;          // eases toward the target below
+  let hovering = 0;           // planets under the pointer or focus
+  let focused = null;         // the planet the camera is on
+  let lastOpener = null;
 
   function layout() {
     W = innerWidth;
@@ -202,75 +77,161 @@
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
     starCount = Math.min(STAR_MAX, Math.max(160, Math.round((W * H) / 2600)));
 
-    const rect = wipBox.getBoundingClientRect();
-    step = rect.width / GRID_W;
-    dotR = step * 0.34;
-    const ox = rect.left + step / 2;
-    const oy = rect.top + scrollY + step / 2; // document coords
-    for (const d of dots) {
-      d.hx = ox + d.gx * step;
-      d.hy = oy + d.gy * step;
-      if (!laidOut) {
-        if (reduceMotion) {
-          d.x = d.hx;
-          d.y = d.hy;
-        } else {
-          d.x = Math.random() * W;
-          d.y = scrollY + Math.random() * H;
-        }
-      }
+    const vmin = Math.min(W, H);
+    portrait = H > W * 1.15;
+    cx = W / 2;
+    cy = H / 2 - (portrait ? H * 0.02 : 0);
+    sunR = sun.offsetWidth / 2;
+
+    for (const p of PLANETS) {
+      p.px = Math.max(44, p.size * vmin * (portrait ? 1.35 : 1));
+      p.el.style.setProperty('--size', `${p.px.toFixed(1)}px`);
     }
 
-    if (!laidOut) {
-      astroState.x = reduceMotion ? W * 0.8 : W * 0.85;
-      astroState.y = reduceMotion ? H * 0.22 : H * 0.2;
+    // Tilted plane: wide ellipses on landscape, tall ones on portrait screens.
+    // The innermost orbit clears the sun along the short axis so the planet only ducks behind it briefly.
+    if (!portrait) {
+      const outer = Math.min(W * 0.45, (H * 0.36) / tilt);
+      const inner = Math.min(outer * 0.5, (sunR + byId.about.px * 0.45) / tilt);
+      PLANETS.forEach((p) => { p.rx = inner + (outer - inner) * p.orbit; p.ry = p.rx * tilt; });
+    } else {
+      const outerY = H * 0.36;
+      const outerX = W * 0.42;
+      const innerX = Math.max(sunR + byId.about.px * 0.4, outerX * 0.42);
+      const innerY = outerY * 0.42;
+      PLANETS.forEach((p) => {
+        p.rx = innerX + (outerX - innerX) * p.orbit;
+        p.ry = innerY + (outerY - innerY) * p.orbit;
+      });
     }
-    astroState.halfW = astro.offsetWidth / 2;
-    astroState.halfH = astro.offsetHeight / 2;
-    const bh = hole.getBoundingClientRect();
-    bhX = bh.left + bh.width / 2;
-    bhY = bh.top + bh.height / 2;
-    laidOut = true;
+
+    for (const p of PLANETS) {
+      p.ring.setAttribute('cx', cx);
+      p.ring.setAttribute('cy', cy);
+      p.ring.setAttribute('rx', p.rx);
+      p.ring.setAttribute('ry', p.ry);
+    }
+    sun.style.left = `${cx}px`;
+    sun.style.top = `${cy}px`;
+    place();
+    if (focused) aimCamera(focused, true);
+  }
+
+  // Depth runs along the short axis of the ellipse: nearer planets sit in front of the sun and look a touch larger.
+  function place() {
+    for (const p of PLANETS) {
+      const s = Math.sin(p.angle), c = Math.cos(p.angle);
+      p.x = cx + c * p.rx;
+      p.y = cy + s * p.ry;
+      const depth = portrait ? c : s;
+      const scale = 0.86 + 0.14 * (depth + 1) / 2;
+      p.el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+      p.el.style.zIndex = depth > 0 ? 10 : 2;
+
+      // Light comes from the sun: rotate the shadow crescent to the far side.
+      const light = Math.atan2(p.y - cy, p.x - cx) * 180 / Math.PI;
+      p.shade.setAttribute('transform', `rotate(${light.toFixed(1)})`);
+
+      for (const m of p.moons) {
+        const ms = Math.sin(m.angle), mc = Math.cos(m.angle);
+        const orbitR = p.px * 0.92;
+        m.el.style.transform =
+          `translate(-50%, -50%) translate(${(mc * orbitR).toFixed(1)}px, ${(ms * orbitR * 0.38).toFixed(1)}px)`;
+        m.el.style.zIndex = ms > 0 ? 1 : -1;
+        m.el.style.setProperty('--moon-a', `${(light + 90).toFixed(0)}deg`);
+      }
+    }
+  }
+
+  // ---------- camera ----------
+  function aimCamera(p, instant) {
+    const vmin = Math.min(W, H);
+    const narrow = W <= 760;
+    const tx = narrow ? W / 2 : Math.max(W * 0.27, Math.min(W - panelWidth() - 64, W * 0.36) / 2 + 16);
+    const ty = narrow ? Math.max(p.px, (H - panel.offsetHeight) / 2) : H / 2;
+    const s = Math.min(3.2, Math.max(1.6, (narrow ? 0.34 : 0.3) * vmin / p.px));
+    if (instant) stage.style.transition = 'none';
+    stage.style.transform = `translate(${(tx - p.x * s).toFixed(1)}px, ${(ty - p.y * s).toFixed(1)}px) scale(${s.toFixed(3)})`;
+    if (instant) { stage.offsetWidth; stage.style.transition = ''; }
+  }
+  const panelWidth = () => panel.offsetWidth || Math.min(480, W * 0.42);
+
+  function show(id) {
+    const p = byId[id] || null;
+    if (p === focused) return;
+    const wasFocused = focused;
+    if (focused) focused.el.classList.remove('active');
+    focused = p;
+
+    if (!p) {
+      document.body.classList.remove('focused');
+      stage.style.transform = '';
+      panel.classList.remove('open');
+      PLANETS.forEach((q) => q.ring.classList.remove('lit'));
+      if (lastOpener) lastOpener.focus({ preventScroll: true });
+      return;
+    }
+
+    lastOpener = p.el;
+    timeScale = 0; // stop the system so the camera lands on a still planet
+    document.body.classList.add('focused');
+    p.el.classList.add('active');
+    PLANETS.forEach((q) => q.ring.classList.toggle('lit', q === p));
+    sections.forEach((s) => { s.hidden = s.dataset.for !== id; });
+    hops.forEach((h) => (h.dataset.hop === id ? h.setAttribute('aria-current', 'page') : h.removeAttribute('aria-current')));
+    panel.scrollTop = 0;
+    // The browser's own fragment scroll lands after this and would skip past "back to the sun"
+    requestAnimationFrame(() => { panel.scrollTop = 0; });
+    panel.classList.add('open');
+    aimCamera(p, false);
+
+    const heading = panel.querySelector(`section[data-for="${id}"] h2`);
+    setTimeout(() => heading.focus({ preventScroll: true }), wasFocused || reduceMotion ? 0 : 600);
+  }
+
+  const route = () => show(location.hash.slice(1));
+  addEventListener('hashchange', route);
+
+  function goHome() {
+    if (!focused) return;
+    history.pushState(null, '', location.pathname + location.search);
+    show('');
+  }
+  document.getElementById('panel-close').addEventListener('click', (e) => { e.preventDefault(); goHome(); });
+  sun.addEventListener('click', goHome);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') goHome(); });
+  addEventListener('popstate', route);
+
+  // Slow the whole system while a planet is under the pointer or keyboard focus, so it's easy to catch.
+  for (const p of PLANETS) {
+    const on = () => { hovering++; p.ring.classList.add('lit'); };
+    const off = () => { hovering = Math.max(0, hovering - 1); if (p !== focused) p.ring.classList.remove('lit'); };
+    p.el.addEventListener('pointerenter', on);
+    p.el.addEventListener('pointerleave', off);
+    p.el.addEventListener('focus', on);
+    p.el.addEventListener('blur', off);
   }
 
   // ---------- input ----------
   addEventListener('pointermove', (e) => { pointer = { x: e.clientX, y: e.clientY }; }, { passive: true });
-  addEventListener('pointerdown', (e) => { pointer = { x: e.clientX, y: e.clientY }; }, { passive: true });
   addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') pointer = null; }, { passive: true });
-  addEventListener('pointercancel', () => { pointer = null; }, { passive: true });
   document.addEventListener('pointerleave', () => { pointer = null; });
   addEventListener('blur', () => { pointer = null; });
   addEventListener('resize', layout);
 
   // ---------- drawing ----------
   function drawStars(t, f) {
-    const sy = scrollY;
     smoothPointer.x += ((pointer ? pointer.x / W - 0.5 : 0) - smoothPointer.x) * 0.04 * f;
     smoothPointer.y += ((pointer ? pointer.y / H - 0.5 : 0) - smoothPointer.y) * 0.04 * f;
-    const gravityTarget = portalOpen ? 1 : 0.15;
-    gravity = reduceMotion ? gravityTarget : gravity + (gravityTarget - gravity) * 0.05 * f;
-
     for (let i = 0; i < starCount; i++) {
       const s = stars[i];
-      if (!reduceMotion) s.x = (s.x + s.z * 0.000012 * f) % 1; // slow drift
+      if (!reduceMotion) s.x = (s.x + s.z * 0.000012 * f) % 1;
       let x = s.x * W - smoothPointer.x * 30 * s.z;
-      let y = s.y * H - sy * 0.25 * s.z - smoothPointer.y * 30 * s.z;
+      let y = s.y * H - smoothPointer.y * 30 * s.z;
       x = ((x % W) + W) % W;
       y = ((y % H) + H) % H;
-      if (gravity > 0.01) {
-        // Stars near the black hole get dragged toward it (harder while the portal is open)
-        const dx = bhX - x;
-        const dy = bhY - y;
-        const d = Math.hypot(dx, dy);
-        if (d < BH_REACH) {
-          const k = (1 - d / BH_REACH) ** 2 * 0.85 * gravity;
-          x += dx * k;
-          y += dy * k;
-        }
-      }
       const tw = reduceMotion ? 0.8 : 0.55 + 0.45 * Math.sin(t * s.speed + s.phase);
       ctx.fillStyle = `rgba(${s.color},${(0.25 + 0.75 * s.z) * tw})`;
       ctx.beginPath();
@@ -284,13 +245,7 @@
     if (!shooting && t > nextShooting) {
       const angle = Math.PI * (0.15 + Math.random() * 0.15);
       const speed = 9 + Math.random() * 6;
-      shooting = {
-        x: Math.random() * W * 0.7,
-        y: Math.random() * H * 0.4,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        life: 1,
-      };
+      shooting = { x: Math.random() * W * 0.7, y: Math.random() * H * 0.4, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1 };
       nextShooting = t + 6000 + Math.random() * 9000;
     }
     if (!shooting) return;
@@ -311,153 +266,34 @@
     ctx.stroke();
   }
 
-  function drawDots(t, f) {
-    const sy = scrollY;
-    const heroFade = Math.max(0, 1 - sy / (H * 0.75));
-    root.style.setProperty('--hero', heroFade.toFixed(3));
-    if (heroFade <= 0) return;
-
-    const repelR = step * 9;
-    const repelR2 = repelR * repelR;
-    const push = step * 1.6;
-    const k = 0.045;
-    const damp = Math.pow(0.84, f);
-
-    for (const d of dots) {
-      const active = t > d.delay;
-      if (!reduceMotion) {
-        if (active) {
-          d.vx += (d.hx - d.x) * k * f;
-          d.vy += (d.hy - d.y) * k * f;
-        }
-        if (pointer) {
-          const dx = d.x - pointer.x;
-          const dy = d.y - sy - pointer.y;
-          const dist2 = dx * dx + dy * dy;
-          if (dist2 < repelR2 && dist2 > 0.01) {
-            const dist = Math.sqrt(dist2);
-            const force = (1 - dist / repelR) ** 2 * push * f;
-            d.vx += (dx / dist) * force;
-            d.vy += (dy / dist) * force;
-          }
-        }
-        d.vx *= damp;
-        d.vy *= damp;
-        d.x += d.vx * f;
-        d.y += d.vy * f;
-      }
-
-      const x = d.x;
-      const y = d.y - sy;
-      if (y < -20 || y > H + 20) continue;
-
-      // Gentle fuzz wave rippling through the grid
-      const wave = reduceMotion ? 1 : 1 + 0.22 * Math.sin(t * 0.0022 - d.gx * 0.28 + d.gy * 0.18);
-      const r = dotR * wave;
-      const alpha = (active ? 1 : 0.35) * heroFade;
-
-      ctx.fillStyle = d.color;
-      ctx.globalAlpha = alpha * 0.12;
-      ctx.beginPath();
-      ctx.arc(x, y, r * 2.4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = alpha;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  function moveAstronaut(t, f) {
-    const a = astroState;
-    if (!reduceMotion) {
-      let tx, ty;
-      if (pointer) {
-        // Lazily trail the cursor, keeping a respectful distance
-        tx = pointer.x + 70;
-        ty = pointer.y + 60;
-      } else {
-        // Wander a slow Lissajous orbit
-        tx = W * (0.5 + 0.38 * Math.sin(t * 0.00011));
-        ty = H * (0.5 + 0.34 * Math.sin(t * 0.00017 + 1.3));
-      }
-      // Keep him on screen even when the cursor sits at an edge
-      const mx = a.halfW, my = a.halfH;
-      tx = Math.min(Math.max(tx, mx), W - mx);
-      ty = Math.min(Math.max(ty, my), H - my);
-      a.vx += (tx - a.x) * 0.0009 * f;
-      a.vy += (ty - a.y) * 0.0009 * f;
-      a.vx *= Math.pow(0.965, f);
-      a.vy *= Math.pow(0.965, f);
-      a.x += a.vx * f;
-      a.y += a.vy * f;
-    }
-    const bob = reduceMotion ? 0 : Math.sin(t * 0.0012) * 6;
-    const rot = reduceMotion ? -8 : Math.sin(t * 0.0004) * 10 + a.vx * 1.5;
-    if (!reduceMotion) {
-      const flicker = 0.7 + 0.3 * Math.random();
-      const power = Math.min(1, Math.abs(a.vx) / 2.5) * flicker;
-      drawSprite(a.vx > 0 ? power : 0, a.vx < 0 ? power : 0);
-    }
-    astro.style.transform =
-      `translate3d(${(a.x - a.halfW).toFixed(1)}px, ${(a.y - a.halfH + bob).toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
-  }
-
   // ---------- loop ----------
   let last = performance.now();
   const start = last;
   function frame(now) {
-    const f = Math.min((now - last) / 16.667, 3); // normalise to 60fps steps
+    const f = Math.min((now - last) / 16.667, 3);
+    const dt = Math.min(now - last, 50) / 1000;
     last = now;
     const t = now - start;
+
+    if (!reduceMotion) {
+      const target = focused ? 0 : hovering ? 0.12 : 1;
+      timeScale += (target - timeScale) * Math.min(1, 0.06 * f);
+      // Moons never fully stop, so the projects planet stays alive even while the camera is parked on it.
+      for (const p of PLANETS) {
+        p.angle += (Math.PI * 2 / p.period) * dt * timeScale;
+        for (const m of p.moons) m.angle += m.speed * 1000 * dt * Math.max(timeScale, 0.35);
+      }
+      place();
+    }
+
     ctx.clearRect(0, 0, W, H);
     drawStars(t, f);
     drawShootingStar(t, f);
-    drawDots(t, f);
-    moveAstronaut(t, f);
     requestAnimationFrame(frame);
   }
 
-  // ---------- black hole portal (hover, tap, or keyboard) ----------
-  let closeTimer = 0;
-  function setPortal(open) {
-    clearTimeout(closeTimer);
-    portalOpen = open;
-    portal.classList.toggle('open', open);
-    portal.inert = !open;
-    hole.setAttribute('aria-expanded', String(open));
-  }
-  const closeSoon = () => {
-    clearTimeout(closeTimer);
-    closeTimer = setTimeout(() => setPortal(false), 450);
-  };
-  for (const el of [hole, portal]) {
-    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setPortal(true); });
-    el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') closeSoon(); });
-  }
-  // Mouse already opened it on hover, so a click keeps it open; touch and keyboard toggle.
-  hole.addEventListener('click', (e) => setPortal(e.pointerType === 'mouse' || !portalOpen));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && portalOpen) { setPortal(false); hole.focus(); } });
-  document.addEventListener('pointerdown', (e) => {
-    if (portalOpen && !hole.contains(e.target) && !portal.contains(e.target)) setPortal(false);
-  });
-
-  // ---------- about card opens when scrolled into view ----------
-  // Observe the section, not the card: the card's clip-path collapses its visible area to zero.
-  const card = document.querySelector('.about-card');
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) {
-        card.classList.add('open');
-        io.disconnect();
-      }
-    }, { threshold: 0.3 });
-    io.observe(card.parentElement);
-  } else {
-    card.classList.add('open');
-  }
-
   layout();
+  route();
+  addEventListener('load', () => { if (focused) panel.scrollTop = 0; }); // deep links: the load-time fragment scroll too
   requestAnimationFrame(frame);
 })();

@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T00:00:00Z",
+  "title": "Design System: fuzzonaut.me",
+  "extensions": {
+    "colorMeta": {
+      "space": { "role": "neutral", "displayName": "Deep Space", "canonical": "#05060b", "tonalRamp": ["#090b11", "#22242a", "#3e3f46", "#5c5d63", "#7f8084", "#a3a4a7", "#cacacc", "#eeeef0"] },
+      "ink": { "role": "neutral", "displayName": "Starlight Ink", "canonical": "#f4f1fb", "tonalRamp": ["#0b0b0c", "#242425", "#403f42", "#5e5d61", "#817f85", "#a5a3ab", "#cbc9d2", "#f0edf7"] },
+      "ink-soft": { "role": "neutral", "displayName": "Soft Ink", "canonical": "#c9c6dd", "tonalRamp": ["#0b0b0e", "#24232a", "#403e49", "#5d5c6a", "#807e8f", "#a4a2b7", "#cac7de", "#eeecfe"] },
+      "ink-faint": { "role": "neutral", "displayName": "Faint Ink", "canonical": "#8f8db0", "tonalRamp": ["#0b0915", "#232134", "#3e3d54", "#5c5a77", "#7e7c9d", "#a2a0c3", "#c8c7e8", "#edecfe"] },
+      "deck": { "role": "neutral", "displayName": "Deck Navy", "canonical": "#12153a", "tonalRamp": ["#060527", "#1b2045", "#363c62", "#545b7e", "#787e9d", "#9ea3bb", "#c6cad9", "#eceef6"] },
+      "deck-line": { "role": "neutral", "displayName": "Deck Line", "canonical": "#23285a", "tonalRamp": ["#06032c", "#1a1d4d", "#333a6d", "#51598a", "#747daa", "#9aa2c8", "#c3c9e5", "#eaeefe"] },
+      "orbit": { "role": "neutral", "displayName": "Orbit Haze", "canonical": "rgba(214, 220, 255, .16)", "tonalRamp": ["#0a0b0e", "#22232b", "#3d3f4c", "#595c6f", "#7a7f97", "#9ea3c0", "#c3c8ea", "#eaedfe"] },
+      "sun-yolk": { "role": "primary", "displayName": "Sun Yolk Yellow", "canonical": "#ffc93c", "tonalRamp": ["#100a01", "#2f2201", "#503d07", "#74590f", "#a07a0a", "#cd9d00", "#f8c233", "#ffedc5"] },
+      "sun-rim": { "role": "primary", "displayName": "Sun Rim", "canonical": "#ffb229", "tonalRamp": ["#130900", "#332000", "#573903", "#7c550f", "#a97414", "#d8961d", "#ffbd57", "#feecd3"] },
+      "sun-ink": { "role": "primary", "displayName": "Sun Ink", "canonical": "#4a2600", "tonalRamp": ["#150700", "#381c02", "#5a3613", "#795536", "#9a795e", "#bb9f88", "#dbc6b5", "#f9ece1"] },
+      "halo-amber": { "role": "primary", "displayName": "Halo Amber", "canonical": "#ffb02e", "tonalRamp": ["#130900", "#341f00", "#573904", "#7f5301", "#aa7418", "#d99523", "#fcbd65", "#feebd3"] },
+      "halo-orange": { "role": "primary", "displayName": "Halo Orange", "canonical": "#ff8a2a", "tonalRamp": ["#170600", "#3b1a01", "#623107", "#8d4910", "#c26308", "#f4811d", "#feb98c", "#ffeadd"] },
+      "halo-red": { "role": "primary", "displayName": "Halo Red", "canonical": "#ff5a36", "tonalRamp": ["#1c0200", "#450d02", "#741b07", "#a72808", "#de401c", "#fa785c", "#fdb7a6", "#fee9e4"] },
+      "pill-ink": { "role": "neutral", "displayName": "Pill Ink", "canonical": "#160d2e", "tonalRamp": ["#0d0423", "#251d3f", "#403a5b", "#5e5978", "#807c97", "#a4a2b6", "#cac9d5", "#eeedf4"] },
+      "tidepool-teal": { "role": "secondary", "displayName": "Tidepool Teal", "canonical": "#1fb5a5", "tonalRamp": ["#000f0c", "#012b26", "#014b43", "#0d6c62", "#069487", "#2ebcac", "#6ce2d2", "#bcfef3"] },
+      "tidepool-teal-hi": { "role": "secondary", "displayName": "Tidepool Teal, lit", "canonical": "#62dccc", "tonalRamp": ["#000f0c", "#002b26", "#034b43", "#106c62", "#279386", "#44baac", "#6ae2d2", "#bcfef3"] },
+      "tidepool-teal-shade": { "role": "secondary", "displayName": "Tidepool Teal, night side", "canonical": "#5b6fd8", "tonalRamp": ["#040130", "#14175d", "#293488", "#4252b3", "#6176df", "#879dfb", "#b8c8ff", "#e9eefe"] },
+      "nebula-coral": { "role": "secondary", "displayName": "Nebula Coral", "canonical": "#ff6b81", "tonalRamp": ["#1e0005", "#4a0114", "#74142a", "#a12c43", "#d14a61", "#fb7285", "#ffb3b9", "#ffe8e9"] },
+      "nebula-coral-hi": { "role": "secondary", "displayName": "Nebula Coral, lit", "canonical": "#ff9aaa", "tonalRamp": ["#170508", "#3a171e", "#602d37", "#894652", "#b66371", "#e48494", "#ffb2bd", "#fee8eb"] },
+      "nebula-coral-shade": { "role": "secondary", "displayName": "Nebula Coral, night side", "canonical": "#a86ad8", "tonalRamp": ["#140023", "#340a4d", "#542475", "#763f9e", "#9c5fcb", "#c185f2", "#ddb9fe", "#f4eafe"] },
+      "far-violet": { "role": "secondary", "displayName": "Far Violet", "canonical": "#7c5cff", "tonalRamp": ["#0c002d", "#250464", "#40169e", "#5c37ce", "#7c61f7", "#9e94fe", "#c6c3fd", "#edecff"] },
+      "far-violet-hi": { "role": "secondary", "displayName": "Far Violet, lit", "canonical": "#a993ff", "tonalRamp": ["#0d0522", "#261949", "#423273", "#604d9f", "#836dce", "#a791fc", "#cac2fc", "#eeecfe"] },
+      "far-violet-shade": { "role": "secondary", "displayName": "Far Violet, night side", "canonical": "#9a84e6", "tonalRamp": ["#0d0324", "#27184a", "#433173", "#614d9d", "#846ecb", "#a892f4", "#cbc1fd", "#eeecfe"] },
+      "ember-orange": { "role": "secondary", "displayName": "Ember Orange", "canonical": "#ff9f43", "tonalRamp": ["#160700", "#381c02", "#5f3304", "#894c05", "#b9690a", "#e78b2e", "#fdbb83", "#feeadb"] },
+      "ember-orange-hi": { "role": "secondary", "displayName": "Ember Orange, lit", "canonical": "#ffc078", "tonalRamp": ["#110903", "#31200b", "#553918", "#7a5528", "#a5753d", "#d09856", "#fbbd75", "#feebd6"] },
+      "ember-orange-shade": { "role": "secondary", "displayName": "Ember Orange, night side", "canonical": "#c86a9a", "tonalRamp": ["#1c000f", "#400c2a", "#662448", "#8d3d68", "#b85d8c", "#df82b1", "#fdb0d4", "#ffe7f1"] },
+      "moon-butter": { "role": "tertiary", "displayName": "Butter Moon", "canonical": "#ffd166", "tonalRamp": ["#0f0b03", "#2d2209", "#4f3d0f", "#735a18", "#9c7b28", "#c79e3d", "#f1c45a", "#feedc8"] },
+      "moon-mint": { "role": "tertiary", "displayName": "Mint Moon", "canonical": "#5ee6c8", "tonalRamp": ["#010e0b", "#012b23", "#004b3e", "#076d5c", "#1d947e", "#39bda2", "#5de5c7", "#bffeed"] },
+      "moon-bubblegum": { "role": "tertiary", "displayName": "Bubblegum Moon", "canonical": "#ff9ecb", "tonalRamp": ["#15060d", "#371827", "#5d2e45", "#844664", "#b16388", "#de83ae", "#feafd3", "#fee7f1"] },
+      "moon-ice": { "role": "tertiary", "displayName": "Ice Moon", "canonical": "#9fd3ff", "tonalRamp": ["#060c11", "#172632", "#2b4256", "#42617c", "#5d85a6", "#7baad2", "#9dd1fd", "#e1f1fe"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The fuzzonaut name inside the sun; sized at 15.5% of the sun's diameter. One instance only." },
+      "headline": { "displayName": "Headline", "purpose": "The deck heading, one per planet, in the planet's lit tint." },
+      "title": { "displayName": "Title", "purpose": "Small subheads inside the deck, in Starlight Ink." },
+      "body": { "displayName": "Body", "purpose": "Panel copy, max 60ch; 16px under 760px." },
+      "label": { "displayName": "Label", "purpose": "Planet tags and pill buttons." },
+      "small": { "displayName": "Small", "purpose": "The hint (weight 500, +0.02em), back link, hop links, asides and repo descriptions." }
+    },
+    "shadows": [
+      { "name": "deck-lift", "value": "0 24px 60px -12px rgba(0, 0, 0, .55)", "purpose": "The only box shadow: under the content deck so it separates from the sky." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(.16, 1, .3, 1)", "purpose": "Deck arrival, planet hover scale, pill lift." },
+      { "name": "ease-fly", "value": "cubic-bezier(.65, 0, .15, 1)", "purpose": "Camera flight of the whole stage to a planet, 1.3s." },
+      { "name": "deck-enter", "value": "opacity .5s, transform .7s, delayed .55s", "purpose": "The deck slides in 48px from the right (40px up as a sheet) after the camera lands." },
+      { "name": "halo-breathe", "value": "7s ease-in-out infinite, scale 1.045 at midpoint, staggered -2.3s / -4.6s", "purpose": "The sun's three halo rings breathe out of phase." },
+      { "name": "reduced-motion", "value": "prefers-reduced-motion: reduce", "purpose": "Stops camera flight, halo breathing, orbit and star drift, twinkle and shooting stars; the deck only fades." }
+    ],
+    "breakpoints": [
+      { "name": "sheet", "value": "760px", "purpose": "At or below, the deck becomes a bottom sheet with a pinned back link and body type drops to 16px." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Pill Button",
+      "kind": "button",
+      "refersTo": "pill-projects",
+      "description": "Capsule link in the current planet's lit tint; turns white and lifts on hover.",
+      "html": "<a class=\"ds-pill\" href=\"#\" style=\"--c-hi:#a993ff\">everything on github <svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M8 16L16 8M9 8h7v7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>",
+      "css": ".ds-pill { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .55rem 1.15rem; border-radius: 99px; background: var(--c-hi, #a993ff); color: #160d2e; font: 700 1rem/1.3 Gabarito, ui-rounded, 'Segoe UI', system-ui, sans-serif; text-decoration: none; transition: transform .3s cubic-bezier(.16, 1, .3, 1), background-color .2s; } .ds-pill:hover { background: #fff; transform: translateY(-2px); } .ds-pill:active { transform: translateY(0); } .ds-pill:focus-visible { outline: 2px solid #ffc93c; outline-offset: 3px; }"
+    },
+    {
+      "name": "Planet Tag",
+      "kind": "chip",
+      "refersTo": "planet-tag",
+      "description": "Lowercase label under a planet on a translucent space capsule; fills with the planet's lit tint on hover or focus.",
+      "html": "<div style=\"background:#05060b;padding:24px\"><a class=\"ds-tag\" href=\"#\" style=\"--c-hi:#62dccc\">about</a></div>",
+      "css": ".ds-tag { display: inline-block; padding: .15em .7em .2em; border-radius: 99px; background: rgba(5, 6, 11, .55); color: #f4f1fb; font: 700 1rem/1.3 Gabarito, ui-rounded, 'Segoe UI', system-ui, sans-serif; text-decoration: none; white-space: nowrap; transition: color .3s, background-color .3s; } .ds-tag:hover, .ds-tag:focus-visible { background: var(--c-hi, #62dccc); color: #160d2e; outline: none; }"
+    },
+    {
+      "name": "Deck",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "The flat navy content panel that slides in beside a visited planet; heading in the planet's lit tint.",
+      "html": "<div style=\"background:#05060b;padding:24px\"><section class=\"ds-deck\" style=\"--c-hi:#ff9aaa\"><h2 class=\"ds-deck-h\">blog</h2><p class=\"ds-deck-p\">silly little blogs about math, machine learning, games and whatever side project i'm stuck on.</p><p class=\"ds-deck-aside\">no posts have landed yet.</p></section></div>",
+      "css": ".ds-deck { width: min(30rem, 100%); padding: 1.5rem clamp(1.5rem, 2.6vw, 2.4rem) 1.75rem; border-radius: 28px; background: #12153a; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .55); color: #c9c6dd; font: 400 17px/1.6 Gabarito, ui-rounded, 'Segoe UI', system-ui, sans-serif; } .ds-deck-h { margin: 0 0 .9rem; color: var(--c-hi, #ff9aaa); font-size: clamp(2.4rem, 4.4vw, 3.4rem); font-weight: 800; letter-spacing: -.035em; line-height: .95; } .ds-deck-p { margin: 0; max-width: 60ch; } .ds-deck-aside { margin: 1.1rem 0 0; color: #8f8db0; font-size: .95rem; }"
+    },
+    {
+      "name": "Back Link",
+      "kind": "nav",
+      "refersTo": "back-link",
+      "description": "The way home at the top of the deck: faint text with a rounded chevron, a deck-line capsule on hover.",
+      "html": "<div style=\"background:#12153a;padding:16px\"><a class=\"ds-back\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\"><path d=\"M15 5l-7 7 7 7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>back to the sun</a></div>",
+      "css": ".ds-back { display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .75rem .35rem .5rem; border-radius: 99px; color: #8f8db0; font: 600 .95rem/1.3 Gabarito, ui-rounded, 'Segoe UI', system-ui, sans-serif; text-decoration: none; transition: color .2s, background-color .2s; } .ds-back:hover { color: #f4f1fb; background: #23285a; } .ds-back:focus-visible { outline: 2px solid #ffc93c; outline-offset: 3px; }"
+    },
+    {
+      "name": "Planet Hop Row",
+      "kind": "nav",
+      "refersTo": "hop-nav",
+      "description": "Other planets at the foot of the deck, each led by a dot in that planet's base hue.",
+      "html": "<nav class=\"ds-hop\"><a href=\"#\" style=\"--c:#1fb5a5\">about</a><a href=\"#\" style=\"--c:#ff6b81\">blog</a><a href=\"#\" style=\"--c:#ff9f43\">games</a></nav>",
+      "css": ".ds-hop { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; padding: 1.1rem 16px 16px; border-top: 1px solid #23285a; background: #12153a; } .ds-hop a { display: inline-flex; align-items: center; gap: .45rem; min-height: 32px; color: #8f8db0; font: 600 .95rem/1.3 Gabarito, ui-rounded, 'Segoe UI', system-ui, sans-serif; text-decoration: none; transition: color .2s; } .ds-hop a::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--c); } .ds-hop a:hover { color: #f4f1fb; } .ds-hop a:focus-visible { outline: 2px solid #ffc93c; outline-offset: 3px; }"
+    },
+    {
+      "name": "Repo Row",
+      "kind": "custom",
+      "refersTo": "repo-row",
+      "description": "Project list row led by a moon dot with a hard crescent; the name takes the moon color on hover.",
+      "html": "<ul class=\"ds-repos\"><li style=\"--m:#5ee6c8\"><a href=\"#\"><span class=\"ds-repo\">DinoV2_IDH</span><span class=\"ds-what\">predicting IDH status from MRI.</span></a></li></ul>",
+      "css": ".ds-repos { margin: 0; padding: 0 16px; list-style: none; background: #12153a; color: #c9c6dd; font: 400 17px/1.6 Gabarito, ui-rounded, 'Segoe UI', system-ui, sans-serif; } .ds-repos li { border-top: 1px solid #23285a; border-bottom: 1px solid #23285a; } .ds-repos a { display: grid; grid-template-columns: 14px 1fr; column-gap: .9rem; padding: .9rem .25rem; color: inherit; text-decoration: none; } .ds-repos a::before { content: ''; grid-row: span 2; width: 14px; height: 14px; margin-top: .3rem; border-radius: 50%; background: var(--m); background-image: linear-gradient(120deg, transparent 55%, rgba(14, 10, 50, .4) 55%); } .ds-repo { color: #f4f1fb; font-weight: 700; transition: color .2s; } .ds-what { font-size: .95rem; } .ds-repos a:hover .ds-repo { color: var(--m); } .ds-repos a:focus-visible { outline: 2px solid #ffc93c; outline-offset: 3px; }"
+    },
+    {
+      "name": "Sun Label",
+      "kind": "custom",
+      "refersTo": "sun-label",
+      "description": "The site name set on a yolk chip at the center of the sun.",
+      "html": "<div class=\"ds-sun\"><span class=\"ds-sun-name\">fuzzonaut</span></div>",
+      "css": ".ds-sun { display: grid; place-items: center; width: 200px; height: 200px; border-radius: 50%; background: #ffc93c; box-shadow: 0 0 0 10px #ffb229, 0 0 0 40px rgba(255, 176, 46, .34); } .ds-sun-name { padding: .22em .24em .24em; border-radius: .3em; background: #ffc93c; color: #4a2600; font: 800 31px/1 Gabarito, ui-rounded, 'Segoe UI', system-ui, sans-serif; letter-spacing: -.02em; }"
+    },
+    {
+      "name": "Planet",
+      "kind": "custom",
+      "refersTo": "planet",
+      "description": "Flat vector sphere: base disc, clipped surface detail, then a multiplied own-hue night crescent and a white rim rotated to face away from the sun.",
+      "html": "<a class=\"ds-planet\" href=\"#\" style=\"--c-hi:#a993ff\"><svg viewBox=\"-50 -50 100 100\" width=\"96\" height=\"96\" aria-hidden=\"true\"><clipPath id=\"ds-clip\"><circle r=\"46\"/></clipPath><g clip-path=\"url(#ds-clip)\"><circle r=\"46\" fill=\"#7c5cff\"/><circle cx=\"-16\" cy=\"-16\" r=\"10\" fill=\"#9277ff\"/><circle cx=\"-14.5\" cy=\"-14.5\" r=\"8\" fill=\"#6041e6\"/><circle cx=\"15\" cy=\"-4\" r=\"7\" fill=\"#9277ff\"/><circle cx=\"16\" cy=\"-3\" r=\"5.5\" fill=\"#6041e6\"/><g transform=\"rotate(150)\"><path d=\"M-15 -43.5A46 46 0 1 1 -15 43.5A46 46 0 0 0 -15 -43.5Z\" fill=\"#9a84e6\" style=\"mix-blend-mode:multiply\"/><path d=\"M4 -45.8A46 46 0 1 0 4 45.8A46 46 0 0 1 4 -45.8Z\" fill=\"#fff\" opacity=\".25\"/></g></g></svg></a>",
+      "css": ".ds-planet { display: inline-block; padding: 16px; border-radius: 50%; background: #05060b; } .ds-planet svg { display: block; transition: transform .45s cubic-bezier(.16, 1, .3, 1); } .ds-planet:hover svg, .ds-planet:focus-visible svg { transform: scale(1.1); } .ds-planet:focus-visible { outline: 2px solid var(--c-hi, #a993ff); outline-offset: 8px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Pocket Cosmos",
+    "overview": "fuzzonaut.me is a tiny, toy-like universe you can poke. The page is an orrery rather than a document: a warm sun sits at the center as home, four illustrated planets ride thin tilted orbits as the sections, and moving around the site means the camera flying to a planet. Content lives on one flat deck that slides in beside whichever planet you visited. Everything else is sky.\n\nThe illustration language is explainer-style flat vector art: solid saturated fills, no outlines, one hard-edged shadow crescent and one soft light rim per sphere, and simple geometric surface detail (bands, craters, continents, clouds, rings, moons). It reads like a science-explainer diagram that got friendly. It is drawn in its own hand, never traced from or styled after any particular studio. Under it all sits the starfield kept from the original site: a twinkling canvas of cool and warm points over near-black, with a faint nebula wash and the occasional shooting star.\n\nDensity is low and the type is loud. One heavy, rounded geometric sans (Gabarito) does every job, set in lowercase, so the system reads as casual and handmade rather than corporate.",
+    "keyCharacteristics": [
+      "Flat vector spheres: solid fills, no strokes, hard shading, simple geometric detail.",
+      "Sun-lit: every shadow points away from the sun, live, as planets orbit.",
+      "One color per planet, carried through everything that belongs to it.",
+      "Depth from parallax layers (stars, orbits, sun, planets, deck), with glow only as a secondary accent on the sun.",
+      "Lowercase voice and a single heavy rounded sans."
+    ],
+    "rules": [
+      { "name": "The Planet Owns Its Color Rule", "body": "A planet's hue follows it everywhere it appears: its orbit lights up in the base hue when it is hovered or visited, the deck heading and pill buttons use its `-hi` tint, aside links use the `-hi` tint, and its hop dot uses the base hue. A new section gets a new planet with its own trio, never a borrowed one.", "section": "colors" },
+      { "name": "The Sun Is Home Rule", "body": "Sun yellow is reserved for home and for focus inside the deck. No section planet may be yellow.", "section": "colors" },
+      { "name": "The Saturated Shadow Rule", "body": "A night side is never black or grey. It is the planet's own `-shade` hue with `mix-blend-mode: multiply`, so shadows stay saturated and colored. Moons and the small list dots, which have no hue trio, take a hard crescent of translucent deep navy (rgba(14, 10, 50, .4)) instead.", "section": "colors" },
+      { "name": "The Lowercase Voice Rule", "body": "Interface text is lowercase: labels, headings, hints, buttons, link text. Proper names keep their real spelling (repo names such as ECG_Classification, acronyms such as IDH and MRI), and longer copy written by Fuzzonaut in its own casing is kept as written.", "section": "typography" },
+      { "name": "The One Family Rule", "body": "Gabarito does everything. Hierarchy comes from weight and size, never a second face.", "section": "typography" },
+      { "name": "The Light Comes From The Sun Rule", "body": "Every planet's shadow crescent and every moon's dark half faces directly away from the sun, recalculated each frame as the body moves. A sphere drawn anywhere in this world, including small dots and icons, carries a crescent that obeys this direction.", "section": "elevation" },
+      { "name": "The Glow Belongs To The Sun Rule", "body": "Planets, decks and controls do not glow. Light sources glow; lit objects are flat.", "section": "elevation" },
+      { "name": "The No-Line Rule", "body": "Illustration has no outlines. Shapes are solid fills that meet edge to edge. Strokes exist only where the object itself is a line: orbit paths and planetary rings, and the 1px Deck Line dividers and 2px focus rings of the interface.", "section": "shapes" }
+    ],
+    "dos": [
+      "**Do** draw any new sphere with solid fills, no outline, one multiplied `-shade` crescent facing away from the sun, and a white 25% rim.",
+      "**Do** give every new section its own planet with a base, `-hi` and `-shade` trio, and carry it through orbit, heading, pills and hop dot.",
+      "**Do** keep interface text lowercase and set in Gabarito, with weight carrying hierarchy.",
+      "**Do** keep the starfield canvas, nebula wash and Deep Space background as the ground of every view.",
+      "**Do** honor reduced motion: stop the halo breathing, camera flight, orbit drift and shooting stars, and keep content reachable by keyboard, touch and without JavaScript."
+    ],
+    "donts": [
+      "**Don't** put outlines or strokes on illustrated shapes; strokes are for orbits, rings, dividers and focus only.",
+      "**Don't** use soft gradients or neutral grey/black for sphere shading; shading is hard-edged and hued.",
+      "**Don't** make a planet glow or add box shadows beyond the single Deck lift.",
+      "**Don't** use Sun Yolk Yellow for a section, or borrow another planet's color.",
+      "**Don't** imitate or name a specific animation studio's art as the house style; the world is explainer-style flat illustration in its own hand."
+    ]
+  }
+}
