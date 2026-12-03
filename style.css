@@ -485,6 +485,14 @@ main { position: relative; z-index: 1; }
   white-space: nowrap;
 }
 
+/* ---------- galaxy intro: the page's furniture waits until the camera arrives ---------- */
+html.intro :is(.caption, .cue, .blackhole, .orbit, .system, #astronaut) { opacity: 0; pointer-events: none; }
+html.intro body::before { opacity: 0; }
+body::before { transition: opacity 1.2s ease; }
+html.intro-done :is(.caption, .cue, .blackhole, .orbit, .system, #astronaut) { animation: intro-in .9s ease backwards; }
+html.intro-done :is(.blackhole, .orbit, .system) { animation-delay: .35s; }
+@keyframes intro-in { from { opacity: 0; } }
+
 @media (max-width: 600px) {
   #wip { width: 92vw; }
   #astronaut { --px: 2px; }

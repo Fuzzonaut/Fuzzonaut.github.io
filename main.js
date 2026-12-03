@@ -404,6 +404,102 @@
       `translate3d(${(a.x - a.halfW).toFixed(1)}px, ${(a.y - a.halfH + bob).toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
   }
 
+  // ---------- intro: a spiral galaxy, then the camera dives into one arm and the galaxy becomes this sky ----------
+  // Plays once per browser session (the inline script in <head> decides and adds html.intro). Any input skips it.
+  const INTRO_MS = 2600;
+  let introOn = root.classList.contains('intro');
+  let introEnd = 0; // ms since start when the intro finished; the WIP dots start flying from here
+  const GALAXY = [];
+  const ARMS = 3;
+  const armAngle = (arm, r) => (arm * Math.PI * 2) / ARMS + Math.log(1 + r * 9) * 2.1;
+  // The spot we fall into: out on an arm, not the core. Its neighbourhood gets extra stars so the dive has
+  // something to rush past.
+  const DIVE_R = 0.5;
+  const DIVE = { x: Math.cos(armAngle(0, DIVE_R)) * DIVE_R, y: Math.sin(armAngle(0, DIVE_R)) * DIVE_R };
+  const tint = (r) => (r < 0.12 ? '255,236,210' : r < 0.3 ? '255,190,120' : Math.random() < 0.18 ? '255,236,210' : Math.random() < 0.5 ? '255,122,168' : '169,139,255');
+  if (introOn) {
+    for (let i = 0; i < 4200; i++) {
+      let x, y, r;
+      if (i < 800) { // bulge
+        r = Math.abs((Math.random() + Math.random() + Math.random()) / 3 - 0.5) * 0.34;
+        const a = Math.random() * Math.PI * 2;
+        x = Math.cos(a) * r; y = Math.sin(a) * r;
+      } else if (i < 3400) { // arms, scatter widening outward
+        r = 0.05 + Math.random() ** 0.75 * 0.95;
+        const a = armAngle(i % ARMS, r) + (Math.random() - 0.5) * (0.45 + r * 0.45);
+        x = Math.cos(a) * r; y = Math.sin(a) * r;
+      } else { // our neighbourhood around the dive point
+        const a = Math.random() * Math.PI * 2, d = Math.random() ** 0.5 * 0.12;
+        x = DIVE.x + Math.cos(a) * d; y = DIVE.y + Math.sin(a) * d;
+        r = DIVE_R;
+      }
+      GALAXY.push({ x, y, s: 0.7 + Math.random() * 1.6, c: tint(r), tw: Math.random() * 6.3, near: i >= 3400 });
+    }
+  }
+  const smooth = (x) => x * x * (3 - 2 * x);
+  const clamp01 = (x) => Math.min(1, Math.max(0, x));
+
+  function drawGalaxy(t) {
+    const p = Math.min(1, t / INTRO_MS);
+    const zoomP = smooth(clamp01((p - 0.14) / 0.86));
+    const base = Math.min(W, H) * 0.5;
+    const scale = base * Math.exp(zoomP * 4.6); // ~100x by the end
+    const spin = -t * 0.00012;
+    const cs = Math.cos(spin), sn = Math.sin(spin), TILT = 0.58;
+    // The dive point (spun with the disc) slides from where it sits to the screen centre while the scale grows
+    // exponentially; solving for the camera keeps it on that smooth path instead of drifting off-screen.
+    const follow = smooth(zoomP);
+    const tx = DIVE.x * cs - DIVE.y * sn, ty = (DIVE.x * sn + DIVE.y * cs) * TILT;
+    const cx = tx - (tx * base * (1 - follow)) / scale;
+    const cy = ty - (ty * base * (1 - follow)) / scale;
+    const alpha = clamp01(p / 0.1) * (1 - smooth(clamp01((p - 0.7) / 0.3)));
+    if (alpha <= 0.001) return;
+
+    // soft glow of the core, gone early in the dive
+    const glow = alpha * (1 - clamp01(zoomP / 0.35));
+    if (glow > 0.01) {
+      const gx = W / 2 - cx * scale, gy = H / 2 - cy * scale, gr = scale * 0.32;
+      const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
+      g.addColorStop(0, `rgba(255,214,170,${(0.34 * glow).toFixed(3)})`);
+      g.addColorStop(0.4, `rgba(255,122,168,${(0.1 * glow).toFixed(3)})`);
+      g.addColorStop(1, 'rgba(169,139,255,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    const nearAlpha = clamp01((zoomP - 0.15) / 0.35); // the neighbourhood only shows up once we are heading for it
+    for (const s of GALAXY) {
+      const a = alpha * (s.near ? nearAlpha : 1);
+      if (a <= 0.01) continue;
+      // spin the disc, tilt it into a 3/4 view, then move the camera
+      const rx = s.x * cs - s.y * sn, ry = (s.x * sn + s.y * cs) * TILT;
+      const x = W / 2 + (rx - cx) * scale;
+      const y = H / 2 + (ry - cy) * scale;
+      if (x < -10 || y < -10 || x > W + 10 || y > H + 10) continue;
+      const size = Math.min(3.4, s.s * (0.75 + zoomP * 2));
+      ctx.fillStyle = `rgba(${s.c},${(a * (0.6 + 0.4 * Math.sin(t * 0.004 + s.tw))).toFixed(3)})`;
+      if (size > 2) {
+        ctx.beginPath();
+        ctx.arc(x, y, size / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(x - size / 2, y - size / 2, size, size);
+      }
+    }
+  }
+
+  function finishIntro(t) {
+    if (!introOn) return;
+    introOn = false;
+    introEnd = t;
+    try { sessionStorage.setItem('fz-intro', '1'); } catch (e) { /* private mode: it just plays again */ }
+    root.classList.remove('intro');
+    root.classList.add('intro-done');
+    setTimeout(() => root.classList.remove('intro-done'), 1200);
+  }
+  const skipIntro = () => { if (introOn) finishIntro(performance.now() - start); };
+  for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(type, skipIntro, { passive: true });
+
   // ---------- loop ----------
   let last = performance.now();
   const start = last;
@@ -412,9 +508,18 @@
     last = now;
     const t = now - start;
     ctx.clearRect(0, 0, W, H);
-    drawStars(t, f);
-    drawShootingStar(t, f);
-    drawDots(t, f);
+    if (introOn) {
+      // the real sky fades in underneath as the galaxy dissolves past the camera
+      ctx.globalAlpha = smooth(clamp01((t / INTRO_MS - 0.62) / 0.38));
+      drawStars(t, f);
+      ctx.globalAlpha = 1;
+      drawGalaxy(t);
+      if (t >= INTRO_MS) finishIntro(t);
+    } else {
+      drawStars(t, f);
+      drawShootingStar(t, f);
+      drawDots(t - introEnd, f);
+    }
     moveAstronaut(t, f);
     requestAnimationFrame(frame);
   }
