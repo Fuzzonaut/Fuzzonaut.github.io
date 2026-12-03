@@ -443,6 +443,32 @@
     if (portalOpen && !hole.contains(e.target) && !portal.contains(e.target)) setPortal(false);
   });
 
+  // ---------- something in orbit: opens the intercepted-signal card (same hover / tap / keyboard rules) ----------
+  const orbit = document.getElementById('orbit');
+  const signal = document.getElementById('signal');
+  let signalOpen = false;
+  let signalTimer = 0;
+  function setSignal(open) {
+    clearTimeout(signalTimer);
+    signalOpen = open;
+    signal.classList.toggle('open', open);
+    signal.inert = !open;
+    orbit.setAttribute('aria-expanded', String(open));
+  }
+  for (const el of [orbit, signal]) {
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setSignal(true); });
+    el.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(signalTimer);
+      signalTimer = setTimeout(() => setSignal(false), 450);
+    });
+  }
+  orbit.addEventListener('click', (e) => setSignal(e.pointerType === 'mouse' || !signalOpen));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && signalOpen) { setSignal(false); orbit.focus(); } });
+  document.addEventListener('pointerdown', (e) => {
+    if (signalOpen && !orbit.contains(e.target) && !signal.contains(e.target)) setSignal(false);
+  });
+
   // ---------- about card opens when scrolled into view ----------
   // Observe the section, not the card: the card's clip-path collapses its visible area to zero.
   const card = document.querySelector('.about-card');

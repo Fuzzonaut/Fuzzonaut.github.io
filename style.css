@@ -265,6 +265,72 @@ main { position: relative; z-index: 1; }
 }
 .portal-link:hover, .portal-link:focus-visible { color: var(--amber); border-color: var(--amber); }
 
+/* ---------- something in orbit (bottom-left corner) ---------- */
+:root { --orb-size: 84px; }
+
+.orbit {
+  position: fixed;
+  left: var(--bh-inset);
+  bottom: var(--bh-inset);
+  z-index: 3;
+  width: var(--orb-size);
+  height: var(--orb-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: transform .5s cubic-bezier(.2, .8, .2, 1);
+}
+.orbit:hover, .orbit[aria-expanded="true"] { transform: scale(1.12); }
+.orbit:focus-visible { outline: 1px dashed var(--amber); outline-offset: 10px; }
+.orbit span { position: absolute; pointer-events: none; }
+
+.orbit-planet {
+  inset: 34%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ffe2c2, var(--pink) 46%, #4a3380 100%);
+}
+
+/* Each ring is a zero-size point at the centre, tilted; its moon rides an elliptical path around it. */
+.orbit-ring { left: 50%; top: 50%; width: 0; height: 0; }
+.orbit-ring::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--rx) * -1);
+  top: calc(var(--ry) * -1);
+  width: calc(var(--rx) * 2);
+  height: calc(var(--ry) * 2);
+  border: 1px solid rgba(236, 230, 220, .16);
+  border-radius: 50%;
+}
+.orbit-ring-a { --rx: 44px; --ry: 13px; transform: rotate(-18deg); }
+.orbit-ring-b { --rx: 34px; --ry: 21px; transform: rotate(32deg); }
+.orbit-ring-c { --rx: 54px; --ry: 9px;  transform: rotate(7deg); }
+
+.moon {
+  left: 0;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  offset-rotate: 0deg;
+  animation: ride var(--period) linear infinite;
+}
+.orbit-ring-a .moon { --period: 5s;  background: var(--amber);  offset-path: path("M 0 -13 A 44 13 0 1 1 0 13 A 44 13 0 1 1 0 -13"); }
+.orbit-ring-b .moon { --period: 8s;  background: var(--pink);   offset-path: path("M 0 -21 A 34 21 0 1 0 0 21 A 34 21 0 1 0 0 -21"); animation-delay: -3s; }
+.orbit-ring-c .moon { --period: 13s; background: var(--violet); offset-path: path("M 0 -9 A 54 9 0 1 1 0 9 A 54 9 0 1 1 0 -9"); animation-delay: -6s; }
+.orbit:hover .moon, .orbit[aria-expanded="true"] .moon { animation-duration: calc(var(--period) / 3); }
+@keyframes ride { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@supports not (offset-path: path("M 0 0")) { .moon { display: none; } }
+
+.signal {
+  top: auto;
+  right: auto;
+  left: var(--bh-inset);
+  bottom: calc(var(--bh-inset) + var(--orb-size) + 1.25rem);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -286,5 +352,7 @@ main { position: relative; z-index: 1; }
   .card { clip-path: none; transition: none; }
   .portal:not(.open) { visibility: hidden; }
   .bh-disk::before { animation: none; }
+  .moon { animation: none; offset-distance: 30%; }
+  .signal:not(.open) { visibility: hidden; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }

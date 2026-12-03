@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kavram Yörüngesi · Türkçe yapay zekâ sözlüğü</title>
+<meta name="description" content="Türkçe yapay zekâ sözlüğü: 171 terim, merkez kavramların çevresinde kümelenmiş etkileşimli bir harita.">
+<meta property="og:title" content="Kavram Yörüngesi"><meta property="og:description" content="Türkçe yapay zekâ sözlüğü: 171 terim, merkez kavramların çevresinde kümelenmiş etkileşimli bir harita."><meta property="og:url" content="https://fuzzonaut.me/kavram-yorungesi/"><meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbfaf6;--ink:#1b1b18;--red:#a8322b;--grey:#6f6c62;--rule:#d8d5ca;--soft:#f1efe7;--col:480px}
+*{box-sizing:border-box}
+html{scrollbar-gutter:stable;scrollbar-color:#c9c6ba transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Source Serif 4",Georgia,serif;font-optical-sizing:auto;display:grid;grid-template-columns:var(--col) minmax(0,1fr);min-height:100vh}
+::selection{background:#a8322b26}
+input,select,button{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+/* Dictionary column */
+aside{position:sticky;top:0;height:100vh;overflow-y:auto;overscroll-behavior:contain;padding:34px 40px 40px;border-right:1px solid var(--rule)}
+.mast{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-bottom:10px;border-bottom:3px double var(--ink)}
+.mast h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.01em}
+.mast small{font-size:13px;font-style:italic;color:var(--grey)}
+.lede{margin:12px 0 26px;font-size:15px;color:var(--grey);font-style:italic;text-wrap:pretty}
+.label{display:block;font-size:13px;font-style:italic;color:var(--grey)}
+#search,select{width:100%;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;padding:6px 0 8px;margin:2px 0 18px;caret-color:var(--red)}
+#search::placeholder{color:#75726a}
+#search:focus,select:focus{outline:0;border-bottom:2px solid var(--red);padding-bottom:7px}
+select{appearance:none;padding-right:24px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231b1b18' stroke-width='1.5'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") right 4px center no-repeat}
+select:disabled{color:#8a877c;border-bottom-color:var(--rule)}
+
+/* Search results */
+.search-results{margin:-4px 0 18px}
+.search-results:has(#status:empty){display:none}
+#status{font-size:13px;font-style:italic;color:var(--grey)}
+#results{margin-top:6px;columns:2;column-gap:24px}
+#results button{display:block;width:100%;text-align:left;background:none;border:0;padding:3px 0 3px 1em;text-indent:-1em;font-size:14px;line-height:1.4;break-inside:avoid;color:#4a4840}
+#results b,.index b{color:var(--red);font-weight:600}
+#results button:hover b{text-decoration:underline;text-underline-offset:3px}
+
+/* Entry */
+article{margin-top:12px;border-top:1px solid var(--rule);padding-top:18px;animation:entry .35s cubic-bezier(.16,1,.3,1)}
+@keyframes entry{from{opacity:.4;transform:translateY(4px)}}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:0 0 8px}
+#group{font-size:14px;font-style:italic;color:var(--grey)}
+#name{margin:0;font-size:38px;line-height:1.08;font-weight:600;color:var(--red);letter-spacing:-.02em;text-wrap:balance}
+.tr{font-size:20px;font-weight:500;line-height:1.3}
+.tr::before{content:"1.";font-weight:600;margin-right:8px}
+#description{margin:8px 0 18px;max-width:62ch;text-wrap:pretty}
+#relation{margin:-8px 0 18px;font-size:14px;font-style:italic;color:#4a4840}
+#relation::before{content:"←";font-style:normal;color:var(--red);margin-right:8px}
+article > small:not(#group){display:block;font-size:13px;font-style:italic;color:var(--grey);padding-bottom:4px;border-bottom:1px solid var(--rule);margin-bottom:6px}
+#links{columns:2;column-gap:24px}
+#links button{display:block;width:100%;text-align:left;background:none;border:0;padding:3px 0;font-size:15px;line-height:1.35;break-inside:avoid}
+#links button::before{content:"→";color:var(--red);margin-right:8px}
+#links button:hover{color:var(--red);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+
+/* Stacked index (empty state) */
+.index{margin-top:12px;border-top:1px solid var(--rule);padding-top:14px;font-size:13.5px;line-height:1.5;columns:2;column-gap:24px;column-rule:1px solid var(--rule);hyphens:auto}
+.index h2{column-span:all;margin:0 0 8px;font-size:13px;font-weight:400;font-style:italic;color:var(--grey)}
+.index p{margin:0 0 10px;color:#4a4840;break-inside:avoid-column}
+.index .letter{display:block;font-size:18px;font-weight:600;line-height:1.2;margin-bottom:2px;color:var(--ink)}
+.index .entry{display:block;padding-left:1em;text-indent:-1em;margin-bottom:2px}
+.index button{background:none;border:0;padding:0;text-align:inherit}
+.index button:hover b{text-decoration:underline;text-underline-offset:3px}
+.back{display:block;margin-top:14px;padding:8px 0 0;border:0;border-top:1px solid var(--rule);width:100%;text-align:left;background:none;font-size:14px;font-style:italic;color:var(--grey)}
+.back::before{content:"→";font-style:normal;color:var(--red);margin-right:8px}
+.back:hover{color:var(--ink)}
+.caption small,.index{font-variant-numeric:oldstyle-nums}
+aside:has(article:not([hidden])) .index,aside:has(#status:not(:empty)) .index{display:none}
+
+/* Map */
+.board{min-width:0;height:100vh;position:sticky;top:0;padding:30px 40px 20px;display:flex;flex-direction:column}
+.caption{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-bottom:8px;border-bottom:1px solid var(--rule);color:var(--grey);font-size:13px;font-style:italic}
+.caption small{font:inherit}
+.caption.foot{border-bottom:0;border-top:1px solid var(--rule);padding:8px 0 0;margin-top:10px}
+.key{font-size:13.5px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;margin:0;padding:0;font-style:normal;color:var(--ink)}
+.key li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
+.field{position:relative;flex:1;min-height:0;width:100%;margin-top:10px;overflow:hidden;touch-action:none;background-image:radial-gradient(#bac6b880 .8px,transparent 1px);background-size:17px 17px}
+.field.panning{cursor:grabbing}
+.zoom{position:absolute;right:0;top:0;z-index:2;display:flex;flex-direction:column;border:1px solid var(--rule);background:var(--paper)}
+.zoom button{width:34px;height:34px;border:0;background:none;font:400 18px/1 "Source Serif 4",Georgia,serif;color:var(--ink)}
+.zoom button+button{border-top:1px solid var(--rule)}
+.zoom button:hover{color:var(--red);background:var(--soft)}
+.zoom #zoom-reset{font-size:11px;font-style:italic}
+canvas{width:100%;height:100%;display:block}
+.pin{touch-action:none}
+.field .pin{cursor:grab}
+.field.dragging,.field.dragging .pin{cursor:grabbing}
+#panel-toggle{background:none;border:0;padding:0;font:inherit;font-style:italic;color:var(--ink);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px;white-space:nowrap}
+#panel-toggle:hover{color:var(--red);text-decoration-color:currentColor}
+.foot-actions{display:flex;gap:18px;align-items:baseline}
+.home-link{color:var(--grey);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+.home-link:hover{color:var(--red);text-decoration-color:currentColor}
+body{transition:grid-template-columns .45s cubic-bezier(.16,1,.3,1)}
+body.index-closed{grid-template-columns:0 minmax(0,1fr)}
+body.index-closed aside{visibility:hidden;overflow:hidden;padding-inline:0;border-right:0}
+body.index-closed .board{padding-inline:56px}
+@media(prefers-reduced-motion:reduce){body{transition:none}}
+.pin{background:transparent;border:0;cursor:pointer;position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%}
+.pin:focus-visible{outline:2px solid #38573e;outline-offset:0}
+.field .pin{width:clamp(13px,2.9vw,25px);height:clamp(13px,2.9vw,25px)}
+.tag{position:absolute;pointer-events:none;background:#223c30;color:white;border-radius:3px;padding:3px 8px;white-space:nowrap;font-size:13px;transform:translate(-50%,12px)}
+
+@media(max-width:1100px){:root{--col:400px}aside{padding:28px 28px 32px}.board{padding:24px 24px 16px}.caption{flex-wrap:wrap}}
+@media(max-width:760px){
+ body{display:block}
+ aside{position:static;height:auto;overflow:visible;border-right:0;padding:22px 20px 8px}
+ .index{display:none}
+ .board{padding:8px 16px 24px}
+ .caption{width:100%}
+ .board{height:auto;position:static}
+ .field{flex:none;aspect-ratio:1.6;touch-action:pan-y}
+ #results,#links{columns:1}
+ body.index-closed aside{display:none}
+ #name{font-size:32px}
+}
+@media(prefers-reduced-motion:reduce){article{animation:none}}
+</style>
+<aside id="index-panel">
+ <header class="mast"><h1>Kavram Yörüngesi</h1><small>Yapay zekâ sözlüğü</small></header>
+ <p class="lede">Bir iğne seç, kavramın Türkçe karşılığını ve bağlantılarını keşfet.</p>
+ <section class="intro">
+  <label class="label" for="search">Sözlükte ara</label>
+  <input id="search" type="search" autocomplete="off" placeholder="İngilizce terim veya Türkçe karşılığı">
+  <label class="label" for="terms">Terim seç</label><select id="terms"><option value="">Bir kavram seç…</option></select>
+ </section>
+ <div class="search-results"><div id="status" role="status"></div><div class="chips" id="results"></div></div>
+ <article hidden aria-live="polite"><div class="head"><h2 id="name"></h2><small id="group"></small></div><div class="tr" id="translation"></div><p id="description"></p><p id="relation" hidden></p><small>Bağlantılı kavramlar</small><div class="chips" id="links"></div></article>
+ <nav class="index" aria-label="Terim dizini"><h2>Dizin · A’dan Z’ye</h2></nav>
+</aside>
+<main class="board" aria-label="Etkileşimli kavram haritası">
+ <div class="caption">
+  <ul class="key" aria-label="Konular"><li style="--c:#38764f">Dikkat ve Transformer</li><li style="--c:#6465aa">Bilgisayarlı görü</li><li style="--c:#bc683b">Sinir ağları</li><li style="--c:#46898a">Öğrenme ve optimizasyon</li><li style="--c:#9a4f86">Araçlar ve kütüphaneler</li></ul>
+ </div>
+ <div class="field"><canvas aria-hidden="true"></canvas><div class="tag" hidden></div><div class="zoom" role="group" aria-label="Yakınlaştırma"><button id="zoom-in" type="button" aria-label="Yakınlaştır">+</button><button id="zoom-out" type="button" aria-label="Uzaklaştır">−</button><button id="zoom-reset" type="button" aria-label="Görünümü sıfırla">1:1</button></div></div>
+ <div class="caption foot"><small>11 merkez kavram · 85 terim</small><span class="foot-actions"><a class="home-link" href="https://fuzzonaut.me/">← fuzzonaut.me</a><button id="panel-toggle" type="button" aria-controls="index-panel" aria-expanded="true">Dizini kapat</button></span><button id="motion" hidden></button></div>
+</main>
+<script>
+'use strict';
+const terms=[["Transformer","Dönüştürücü mimari","Girdiyi küçük parçalara ayırıp her parçanın diğerlerinden hangi bilgiyi alacağını dikkat mekanizmasıyla öğrenen sinir ağı mimarisi."],["Attention","Dikkat mekanizması","Modelin bir çıktı üretirken farklı girdilere farklı ağırlıklar vermesini sağlar. Bir kelimenin anlamını çözmek için cümledeki bazı kelimelere daha fazla ağırlık verebilir."],["Query","Sorgu","Bir parçanın hangi bilgiyi aradığını temsil eden vektör. Diğer parçaların anahtarlarıyla karşılaştırılır."],["Key","Anahtar","Bir parçanın hangi sorgularla eşleşebileceğini temsil eden vektör. Sorguyla uyumu, dikkat ağırlığını etkiler."],["Value","Değer","Bir parçanın diğer parçalara aktarabileceği bilgiyi taşıyan vektör. Dikkat ağırlıkları bu vektörlerin nasıl birleştirileceğini belirler."],["Multi-head Attention","Çok başlı dikkat","Aynı girdiye paralel çalışan birkaç dikkat hesabı uygular. Her başlık farklı ilişkileri öğrenebilir."],["Vision Transformer","Görü dönüştürücüsü","Görüntüyü küçük yamalara böler ve bu yamalar arasındaki ilişkileri Transformer ile işler."],["DINOv2","Görsel özellik çıkarıcı","Görüntülerden sayısal temsiller çıkarmayı özdenetimli eğitimle öğrenmiş bir model ailesi. MR kesitlerinden özellik çıkarırken kullandığın model buna örnek."],["Frozen Features","Sabit özellikler","Önceden eğitilmiş bir ağın ağırlıklarını sabit tutarken ürettiği temsiller. Bu temsillerle ayrı bir sınıflandırıcı eğitebilirsin."],["CNN","Evrişimli sinir ağı","Öğrenilen filtreleri görüntü üzerinde gezdirerek kenar, doku ve şekil gibi örüntüleri tanıyan ağ."],["YOLO","Nesne tespit modeli","Bir görüntüde hangi nesnelerin bulunduğunu ve nerede olduklarını aynı model geçişinde tahmin eden model ailesi."],["ONNX","Model aktarım biçimi","Bir modelin hesaplama grafiğini ve ağırlıklarını başka bir çalışma ortamına taşımaya yarayan ortak biçim."],["Autoencoder","Otokodlayıcı","Girdiyi bir iç temsile dönüştürüp bu temsilden girdiyi yeniden oluşturmayı öğrenen ağ."],["MLP","Çok katmanlı algılayıcı","Tam bağlı katmanlardan oluşan ağ. MNIST örneğinde piksel değerlerinden rakam tahmini üretmek için kullandığın yapı."],["ReLU","Aktivasyon fonksiyonu","Negatif girdileri sıfır yapar, pozitif girdileri olduğu gibi geçirir. Katmanların birlikte doğrusal olmayan ilişkiler öğrenmesini sağlar."],["Feed-forward Network","İleri beslemeli ağ","Bilginin girişten çıkışa doğru ilerlediği ağ. Transformer bloğunda her parçanın temsilini ayrı ayrı işleyen bölüm bu adı alır."],["Softmax","Olasılığa dönüştürme","Bir skor listesini toplamı bir olan pozitif ağırlıklara dönüştürür. Skoru daha yüksek olan sınıf daha büyük pay alır."],["Cross-entropy","Çapraz entropi","Sınıflandırmada modelin doğru sınıfa verdiği olasılık azaldıkça büyüyen kayıp ölçüsü."],["Loss Function","Kayıp fonksiyonu","Tahminin eğitim hedefine ne kadar uyduğunu bir sayıyla ölçer. Eğitim sırasında bu değeri küçültmeye çalışırsın."],["Backpropagation","Geri yayılım","Kayıptan başlayarak zincir kuralını katmanlar boyunca uygular ve her ağırlığın kaybı nasıl etkilediğini hesaplar."],["Gradient Descent","Gradyan inişi","Ağırlıkları, kaybın gradyanının ters yönünde küçük adımlarla güncelleyen yöntem."]], links=[[0,1,"Transformer, parçalar arası bilgi aktarımında dikkati kullanır."],[0,6,"Görüntü yamalarını işlemek için aynı mimariyi uyarlar."],[0,15,"Her Transformer bloğunda parça temsillerini işler."],[1,2,"Hangi bilginin arandığını sorgu temsil eder."],[1,3,"Sorgularla eşleşmeyi anahtarlar belirler."],[1,4,"Dikkat çıktısı, değerlerin ağırlıklı toplamıdır."],[2,3,"Sorgu ve anahtarın iç çarpımı bir eşleşme skoru verir."],[1,5,"Birden çok başlık, dikkat hesabını paralel yürütür."],[1,16,"Dikkat skorlarını toplamı bir olan ağırlıklara çevirir."],[6,7,"DINOv2 görüntüleri bir Vision Transformer ile kodlar."],[7,8,"DINOv2 sabit tutulup ürettiği özelliklerle bir sınıflandırıcı eğitilebilir."],[8,13,"Sabit özellikler bir MLP sınıflandırıcısına girdi olabilir."],[9,10,"Birçok YOLO modeli görüntüden özellik çıkarmak için evrişim kullanır."],[10,11,"Eğitilmiş YOLO modelini ONNX biçiminde dışa aktarabilirsin."],[9,12,"Bir görüntü otokodlayıcısı evrişimli katmanlar kullanabilir."],[12,18,"Yeniden oluşturulan görüntü ile girdi arasındaki fark kayıpla ölçülür."],[13,14,"MLP katmanları arasına ReLU eklenebilir."],[13,15,"MLP, ileri beslemeli ağların bir türüdür."],[13,16,"Çıkış skorları Softmax ile sınıf olasılıklarına çevrilebilir."],[16,17,"Sınıf olasılıkları çapraz entropi hesabında kullanılır."],[17,18,"Çapraz entropi bir kayıp fonksiyonudur."],[18,19,"Geri yayılım kaybın ağırlıklara göre türevini hesaplar."],[19,20,"Gradyan inişi, geri yayılımın hesapladığı türevlerle ağırlıkları günceller."]];
+const groups=['Dikkat ve Transformer','Bilgisayarlı görü','Sinir ağları','Öğrenme ve optimizasyon'];
+const colors=['#38764f','#6465aa','#bc683b','#46898a'];
+const topicOf=terms.map((_,i)=>i<6?0:i<12?1:i<16?2:3);
+const additions=[[["Token","Belirteç","Metnin model tarafından tek bir birim olarak işlenen parçasıdır."],["Tokenizer","Belirteçleyici","Metni modelin sözlüğündeki birimlere ayırır."],["Embedding","Vektör gösterimi","Bir belirteci öğrenilmiş bir sayı dizisiyle temsil eder."],["Positional Encoding","Konum kodlaması","Dizideki sıralama bilgisini modele iletir."],["Self-attention","Öz dikkat","Bir dizideki öğelerin aynı diziden bilgi toplamasını sağlar."],["Cross-attention","Çapraz dikkat","Bir dizinin sorgularını başka bir dizinin anahtar ve değerleriyle eşleştirir."],["Causal Mask","Nedensel maske","Bir konumun ilerideki belirteçlere bakmasını engeller."],["Context Window","Bağlam penceresi","Modelin tek seferde işleyebildiği belirteç aralığıdır."],["KV Cache","Anahtar-değer önbelleği","Üretim sırasında önceki konumların hesaplanmış anahtar ve değerlerini saklar."],["Encoder","Kodlayıcı","Girdiyi sonraki işlemlerde kullanılacak temsillere dönüştürür."],["Decoder","Kod çözücü","İç temsillerden çıktı üretir. Bir dil modelinde sıradaki belirteci tahmin edebilir."],["Beam Search","Demet araması","Çıktıyı adım adım oluştururken birkaç aday diziyi birlikte izler."],["Temperature","Örnekleme sıcaklığı","Üretim sırasında seçeneklerin olasılık dağılımını keskinleştirir veya düzleştirir."],["Top-k Sampling","En iyi k seçenekten örnekleme","Sıradaki belirteci olasılığı en yüksek k aday arasından seçer."],["Top-p Sampling","Çekirdek örnekleme","Olasılık toplamı p eşiğine ulaşan en küçük yüksek olasılıklı aday kümesinden örnek alır."],["Padding Mask","Dolgu maskesi","Dizileri eşit uzunluğa getiren dolgu öğelerinin dikkat hesabını etkilemesini engeller."]],[["Segmentation","Bölütleme","Görüntüyü piksel düzeyinde anlamlı bölgelere ayırır."],["Semantic Segmentation","Anlamsal bölütleme","Her piksele yol veya ağaç gibi bir sınıf atar."],["Instance Segmentation","Örnek bazlı bölütleme","Aynı sınıftaki farklı nesnelere ayrı maskeler verir."],["Bounding Box","Sınırlayıcı kutu","Görüntüdeki bir nesnenin konumunu çevreleyen dikdörtgendir."],["Object Detection","Nesne tespiti","Nesnelerin sınıflarını ve görüntüdeki konumlarını tahmin eder."],["Image Classification","Görüntü sınıflandırma","Bir görüntüye içeriğine göre sınıf etiketi atar."],["Patch","Görüntü yaması","Görüntüden alınan küçük bir bölgedir. Görü dönüştürücüsü bu bölgeleri dizi öğeleri olarak işler."],["Feature Map","Özellik haritası","Bir filtrenin farklı konumlara verdiği yanıtları gösterir."],["Stride","Kaydırma adımı","Bir filtrenin işlem sırasında kaç piksel ilerlediğini belirtir."],["Receptive Field","Alıcı alan","Bir çıktı konumunu etkileyebilen giriş bölgesidir."],["Pooling","Havuzlama","Komşu değerleri özetleyerek özellik haritasının boyutunu küçültür."],["Optical Flow","Optik akış","Görüntü noktalarının ardışık kareler arasındaki görünür hareketini tahmin eder."],["Depth Estimation","Derinlik kestirimi","Görüntüdeki yüzeylerin kameraya uzaklığını veya göreli derinliğini tahmin eder."],["Keypoint","Anahtar nokta","Bir köşe veya eklem gibi görüntüde konumu belirlenebilen ayırt edici noktadır."],["Intersection over Union","Kesişimin birleşime oranı","İki bölgenin örtüşmesini kesişim alanını birleşim alanına bölerek ölçer."],["Non-maximum Suppression","En yüksek olmayanları bastırma","Bir nesne için örtüşen kutular arasından yüksek puanlı olanı tutup diğerlerini eler."]],[["Neuron","Yapay nöron","Girdileri ağırlıklarla birleştirip bir çıktı üretir."],["Weight","Ağırlık","Bir bağlantının çıktıya katkısını belirleyen öğrenilebilir katsayıdır."],["Bias","Sapma terimi","Bir katmanın ağırlıklı toplamına eklenen öğrenilebilir sabittir."],["Hidden Layer","Gizli katman","Girdi ile çıktı arasında ara temsiller öğrenir."],["Activation Function","Etkinleştirme fonksiyonu","Bir nöronun hesapladığı değeri çıktıya dönüştürür."],["Sigmoid","Sigmoid fonksiyonu","Bir sayıyı sıfır ile bir arasında bir değere dönüştürür."],["Tanh","Hiperbolik tanjant","Girdiyi eksi bir ile bir arasında bir değere dönüştürür."],["GELU","Gauss hata doğrusal birimi","Girdileri büyüklüklerine göre yumuşak biçimde ağırlıklandıran etkinleştirme fonksiyonudur."],["Residual Connection","Artık bağlantı","Bir bloğun girdisini dönüşümün çıktısına ekler."],["Dropout","Rastgele birim kapatma","Eğitim sırasında bazı birimlerin çıktılarını rastgele sıfırlar."],["Layer Normalization","Katman normalleştirmesi","Bir örneğin özelliklerini aynı katman içinde ölçekler ve merkezler."],["Batch Normalization","Yığın normalleştirmesi","Eğitim sırasında küçük yığın istatistikleriyle etkinleşmeleri normalleştirir."],["Bottleneck","Darboğaz katmanı","Bilgiyi daha dar bir ara temsilden geçmeye zorlar."],["Latent Space","Gizil uzay","Modelin girdileri iç temsiller olarak yerleştirdiği uzaydır."],["Recurrent Network","Yinelemeli ağ","Bir diziyi işlerken önceki adımlardan iç durum taşır."],["Parameter Count","Parametre sayısı","Modelde yer alan ayarlanabilir sayısal değerlerin toplamıdır."]],[["Learning Rate","Öğrenme oranı","Ağırlık güncellemesinin adım büyüklüğünü ölçekler."],["Epoch","Eğitim turu","Eğitim verisinin tamamından bir kez geçilmesidir."],["Mini-batch","Küçük yığın","Bir güncellemenin hesabında birlikte kullanılan örnek grubudur."],["Momentum","Momentum","Önceki güncelleme yönlerinin etkisini sonraki adımlara taşır."],["Adam","Uyarlamalı moment yöntemi","Gradyanların birinci ve ikinci moment tahminleriyle güncelleme adımlarını ayarlar."],["Weight Decay","Ağırlık küçültme","Eğitim sırasında ağırlıkları sıfıra doğru çekerek büyümelerini sınırlar."],["Gradient Clipping","Gradyan kırpma","Çok büyük gradyanları belirli bir sınırda tutar."],["Early Stopping","Erken durdurma","Doğrulama başarısı iyileşmeyi bıraktığında eğitimi sonlandırır."],["Overfitting","Aşırı uyum","Modelin eğitim verisine çok iyi uyup yeni örneklerde daha kötü sonuç vermesidir."],["Underfitting","Eksik uyum","Modelin eğitim verisindeki önemli örüntüleri bile yeterince öğrenememesidir."],["Validation Set","Doğrulama kümesi","Eğitim kararlarını değerlendirmek için ayrılan veri grubudur."],["Warmup","Isınma evresi","Eğitimin başında öğrenme oranını düşük bir değerden kademeli artırır."],["Fine-tuning","İnce ayar","Önceden eğitilmiş bir modeli yeni veriyle belirli bir göreve uyarlar."],["Knowledge Distillation","Bilgi damıtma","Öğrenci modelin öğretmen modelin çıktılarını taklit ederek öğrenmesini sağlar."],["Regularization","Düzenlileştirme","Modelin yeni örneklere genellemesini desteklemek için eğitime kısıt veya ceza ekler."],["Data Augmentation","Veri artırma","Eğitim örneklerinden göreve uygun dönüşümlerle yeni örnekler üretir."]]];
+additions.forEach((entries,g)=>{for(const entry of entries){terms.push(entry);topicOf.push(g)}});
+groups.push('Araçlar ve kütüphaneler');colors.push('#9a4f86');
+// More terms: [English, Turkish, description, field, centre ('*' marks a new centre word)].
+const more=[
+ ['Large Language Model','Büyük dil modeli','Çok büyük metin verisiyle sıradaki belirteci tahmin etmek üzere eğitilmiş, milyarlarca parametreli Transformer tabanlı dil modeli.',0,'*'],
+ ['GPT','Üretici önceden eğitilmiş Transformer','Yalnızca kod çözücüden oluşan ve sıradaki belirteci tahmin ederek eğitilen Transformer dil modeli ailesi.',0,'Large Language Model'],
+ ['Prompt','İstem','Modele verilen ve ondan ne üretmesinin istendiğini belirten girdi metni.',0,'Large Language Model'],
+ ['In-context Learning','Bağlam içi öğrenme','Ağırlıklar güncellenmeden, istemdeki örneklerden yeni bir görevi yerine getirebilme yeteneği.',0,'Large Language Model'],
+ ['Instruction Tuning','Talimat ayarı','Modeli talimat ve yanıt çiftleriyle ince ayar yaparak verilen yönergelere uymasını sağlar.',0,'Large Language Model'],
+ ['RLHF','İnsan geri bildirimiyle pekiştirmeli öğrenme','İnsanların tercih ettiği yanıtları ödüllendiren bir ödül modeliyle dil modelini pekiştirmeli öğrenmeyle eğitir.',0,'Large Language Model'],
+ ['Hallucination','Halüsinasyon','Modelin akıcı ama gerçeğe dayanmayan ya da yanlış bilgi üretmesi.',0,'Large Language Model'],
+ ['Retrieval-Augmented Generation','Erişimle güçlendirilmiş üretim (RAG)','Yanıt üretmeden önce ilgili belgeleri bir kaynaktan getirip istemle birlikte modele sunar.',0,'Large Language Model'],
+ ['Chain-of-Thought','Düşünce zinciri','Modelin yanıta varmadan önce ara akıl yürütme adımlarını yazmasını sağlayan istem tekniği.',0,'Large Language Model'],
+ ['LoRA','Düşük ranklı uyarlama','Büyük modelin ağırlıklarını sabit tutup küçük, düşük ranklı matrisler ekleyerek verimli ince ayar yapar.',0,'Large Language Model'],
+ ['Mixture of Experts','Uzmanlar karışımı','Bir yönlendiricinin her girdi için yalnızca birkaç uzman alt ağı etkinleştirdiği mimari.',0,'Large Language Model'],
+ ['Perplexity','Şaşkınlık ölçüsü','Dil modelinin metni ne kadar iyi tahmin ettiğini ölçer. Düşük değer daha iyi tahmin demektir.',0,'Large Language Model'],
+ ['BERT','İki yönlü kodlayıcı Transformer','Metni iki yönlü bağlamla kodlayan, maskeli dil modellemesiyle önceden eğitilmiş kodlayıcı Transformer.',0,'Transformer'],
+ ['Byte Pair Encoding','Bayt çifti kodlaması','Sık geçen karakter çiftlerini birleştirerek alt sözcük birimleri oluşturan belirteçleme yöntemi.',0,'Transformer'],
+ ['Rotary Position Embedding','Döner konum kodlaması (RoPE)','Konum bilgisini, sorgu ve anahtar vektörlerini konuma bağlı açılarla döndürerek ekler.',0,'Transformer'],
+ ['Flash Attention','Hızlı dikkat','Dikkat hesabını GPU belleğine daha az erişecek şekilde bloklara bölerek hızlandırır ve bellek kullanımını azaltır.',0,'Attention'],
+ ['Attention Map','Dikkat haritası','Her parçanın diğer parçalara verdiği dikkat ağırlıklarını gösteren matris.',0,'Attention'],
+
+ ['Medical Imaging','Tıbbi görüntüleme','Vücudun iç yapılarını MR, BT veya röntgen gibi yöntemlerle görüntüleme ve bu görüntüleri analiz etme alanı.',1,'*'],
+ ['DICOM','Tıbbi görüntü standardı','Tıbbi görüntüleri hasta ve çekim bilgileriyle birlikte saklayan standart dosya ve iletişim biçimi.',1,'Medical Imaging'],
+ ['NIfTI','Nörogörüntüleme dosya biçimi','Özellikle beyin MR’ında kullanılan, 3B veya 4B hacim verisini başlık bilgisiyle saklayan dosya biçimi.',1,'Medical Imaging'],
+ ['Voxel','Hacim pikseli','Üç boyutlu görüntünün en küçük birimi; pikselin hacimdeki karşılığı.',1,'Medical Imaging'],
+ ['U-Net','U biçimli bölütleme ağı','Kodlayıcı-kod çözücü yapısında, atlama bağlantılarıyla ayrıntıyı koruyan bölütleme ağı. Tıbbi görüntü bölütlemede yaygındır.',1,'Medical Imaging'],
+ ['Dice Coefficient','Dice katsayısı','İki maskenin örtüşmesini, kesişimin iki katını toplam alana bölerek ölçer. Bölütleme başarısında kullanılır.',1,'Medical Imaging'],
+ ['Image Registration','Görüntü çakıştırma','Farklı zamanlarda veya yöntemlerle alınmış görüntüleri aynı koordinat sistemine hizalar.',1,'Medical Imaging'],
+ ['Skull Stripping','Kafatası çıkarma','Beyin MR görüntülerinden kafatası ve beyin dışı dokuları ayırıp yalnızca beyin dokusunu bırakır.',1,'Medical Imaging'],
+ ['Intensity Normalization','Yoğunluk normalleştirme','Farklı cihaz ve çekimlerden gelen görüntülerin parlaklık değerlerini karşılaştırılabilir hâle getirir.',1,'Medical Imaging'],
+ ['Radiomics','Radyomik','Tıbbi görüntülerden çok sayıda nicel doku ve şekil özelliği çıkarıp bunları tanı veya tahmin için kullanır.',1,'Medical Imaging'],
+ ['Self-supervised Learning','Özdenetimli öğrenme','Etiket yerine verinin kendisinden üretilen görevlerle temsil öğrenir.',1,'Vision Transformer'],
+ ['Contrastive Learning','Karşıtlık öğrenmesi','Benzer örneklerin temsillerini yakınlaştırıp farklı örneklerinkini uzaklaştırarak öğrenir.',1,'Vision Transformer'],
+ ['CLIP','Görüntü-metin ön eğitimi','Görüntüleri ve metinleri karşıtlık öğrenmesiyle aynı temsil uzayına yerleştiren model.',1,'Vision Transformer'],
+ ['Linear Probe','Doğrusal yoklama','Sabit özelliklerin üzerine yalnızca doğrusal bir sınıflandırıcı eğiterek temsillerin kalitesini ölçer.',1,'Vision Transformer'],
+
+ ['Generative Model','Üretici model','Eğitim verisine benzeyen yeni örnekler üretmeyi öğrenen model.',2,'*'],
+ ['GAN','Çekişmeli üretici ağ','Bir üretici ile bir ayırt edici ağın birbirine karşı eğitildiği üretici model.',2,'Generative Model'],
+ ['Diffusion Model','Difüzyon modeli','Veriye adım adım eklenen gürültüyü geri almayı öğrenir ve saf gürültüden yeni örnek üretir.',2,'Generative Model'],
+ ['VAE','Değişimsel otokodlayıcı','Girdiyi bir olasılık dağılımına kodlayan ve bu dağılımdan örnekleyerek yeni veri üretebilen otokodlayıcı.',2,'Generative Model'],
+ ['Mode Collapse','Mod çöküşü','Bir GAN’ın çeşitliliğini yitirip birbirine çok benzeyen örnekler üretmesi.',2,'Generative Model'],
+ ['LSTM','Uzun kısa süreli bellek','Kapılarla hangi bilginin tutulup hangisinin unutulacağını öğrenen yinelemeli ağ türü.',2,'MLP'],
+ ['GRU','Kapılı yinelemeli birim','LSTM’ye benzeyen ama daha az kapı kullanan yinelemeli ağ birimi.',2,'MLP'],
+ ['Weight Initialization','Ağırlık ilklendirme','Eğitim başlamadan önce ağırlıklara verilen başlangıç değerleri. Eğitimin kararlılığını etkiler.',2,'MLP'],
+ ['Graph Neural Network','Çizge sinir ağı','Düğüm ve kenarlardan oluşan veride komşulardan bilgi toplayarak öğrenen ağ.',2,'MLP'],
+ ['Leaky ReLU','Sızıntılı ReLU','Negatif girdilere sıfır yerine küçük bir eğim veren ReLU türü.',2,'Activation Function'],
+ ['SiLU','Sigmoid ağırlıklı doğrusal birim','Girdiyi kendi sigmoid değeriyle çarpan yumuşak etkinleştirme fonksiyonu. Swish olarak da bilinir.',2,'Activation Function'],
+
+ ['Evaluation Metric','Değerlendirme ölçütü','Modelin başarısını belirli bir açıdan tek bir sayıyla ifade eden ölçü.',3,'*'],
+ ['Accuracy','Doğruluk','Doğru tahminlerin tüm tahminlere oranı.',3,'Evaluation Metric'],
+ ['Precision','Kesinlik','Pozitif tahmin edilen örneklerin ne kadarının gerçekten pozitif olduğunu ölçer.',3,'Evaluation Metric'],
+ ['Recall','Duyarlılık','Gerçekten pozitif olan örneklerin ne kadarının yakalandığını ölçer.',3,'Evaluation Metric'],
+ ['F1 Score','F1 skoru','Kesinlik ile duyarlılığın harmonik ortalaması.',3,'Evaluation Metric'],
+ ['ROC AUC','ROC eğrisi altındaki alan','Sınıflandırıcının farklı eşiklerde pozitifleri negatiflerden ayırma yeteneğini tek sayıyla özetler.',3,'Evaluation Metric'],
+ ['Confusion Matrix','Karışıklık matrisi','Her gerçek sınıfın hangi sınıf olarak tahmin edildiğini sayan tablo.',3,'Evaluation Metric'],
+ ['Cross-validation','Çapraz doğrulama','Veriyi katlara bölüp her katı sırayla doğrulama için kullanarak daha güvenilir bir başarı tahmini verir.',3,'Evaluation Metric'],
+ ['Test Set','Test kümesi','Yalnızca son değerlendirme için ayrılan, eğitim kararlarında kullanılmayan veri.',3,'Evaluation Metric'],
+ ['Class Imbalance','Sınıf dengesizliği','Bazı sınıfların diğerlerinden çok daha az örneğe sahip olması.',3,'Evaluation Metric'],
+ ['Data Leakage','Veri sızıntısı','Test veya doğrulama verisine ait bilginin eğitime karışması. Başarıyı olduğundan yüksek gösterir.',3,'Overfitting'],
+ ['SGD','Olasılıksal gradyan inişi','Her adımda verinin küçük bir bölümüyle hesaplanan gradyanla ağırlıkları günceller.',3,'Gradient Descent'],
+ ['Learning Rate Scheduler','Öğrenme oranı zamanlayıcısı','Eğitim boyunca öğrenme oranını belirli bir plana göre değiştirir.',3,'Gradient Descent'],
+ ['Vanishing Gradient','Kaybolan gradyan','Derin ağlarda gradyanların katmanlar boyunca çok küçülmesi ve ilk katmanların öğrenmesinin yavaşlaması.',3,'Gradient Descent'],
+ ['Transfer Learning','Transfer öğrenme','Bir görevde öğrenilmiş bilgiyi başka bir göreve aktararak daha az veriyle öğrenmeyi sağlar.',3,'Gradient Descent'],
+ ['Mean Squared Error','Ortalama kare hata','Tahmin ile hedef arasındaki farkların karelerinin ortalaması. Regresyonda yaygın bir kayıptır.',3,'Loss Function'],
+ ['Focal Loss','Odak kaybı','Kolay örneklerin ağırlığını azaltarak modelin zor örneklere odaklanmasını sağlayan kayıp.',3,'Loss Function'],
+ ['Dice Loss','Dice kaybı','Dice katsayısına dayanan, bölütlemede sınıf dengesizliğine karşı kullanılan kayıp.',3,'Loss Function'],
+ ['Label Smoothing','Etiket yumuşatma','Kesin 0 ve 1 hedeflerini biraz yumuşatarak modelin aşırı emin olmasını engeller.',3,'Loss Function'],
+
+ ['PyTorch','PyTorch kütüphanesi','Dinamik hesaplama grafiğiyle çalışan, araştırmada yaygın kullanılan açık kaynak derin öğrenme kütüphanesi.',4,'*'],
+ ['Tensor','Tensör','Çok boyutlu sayı dizisi. Derin öğrenme kütüphanelerinde verinin ve ağırlıkların temel veri yapısıdır.',4,'PyTorch'],
+ ['Autograd','Otomatik türev','Hesaplama grafiğini izleyerek gradyanları otomatik olarak hesaplayan mekanizma.',4,'PyTorch'],
+ ['DataLoader','Veri yükleyici','Veri kümesinden küçük yığınlar oluşturan, örnekleri karıştıran ve paralel yükleyen PyTorch bileşeni.',4,'PyTorch'],
+ ['MONAI','Tıbbi görüntüleme için yapay zekâ çatısı','Tıbbi görüntüleme için PyTorch tabanlı açık kaynak çatı. Veri yükleme, dönüşümler, ağlar ve ölçütler sunar.',4,'PyTorch'],
+ ['timm','PyTorch görüntü modelleri','PyTorch için önceden eğitilmiş görüntü modelleri ve eğitim araçları koleksiyonu.',4,'PyTorch'],
+ ['PyTorch Lightning','PyTorch eğitim çatısı','PyTorch eğitim döngüsündeki tekrar eden kodu düzenleyen üst katman.',4,'PyTorch'],
+ ['Hugging Face Transformers','Önceden eğitilmiş model kütüphanesi','Önceden eğitilmiş Transformer modellerini indirmeyi, kullanmayı ve ince ayar yapmayı kolaylaştıran kütüphane.',4,'PyTorch'],
+ ['TensorFlow','TensorFlow kütüphanesi','Google’ın geliştirdiği, eğitimden dağıtıma kadar araçlar sunan açık kaynak makine öğrenmesi kütüphanesi.',4,'PyTorch'],
+ ['Keras','Üst düzey sinir ağı arayüzü','Sinir ağlarını katmanlarla kısa kodla tanımlamayı sağlayan üst düzey API.',4,'PyTorch'],
+ ['JAX','JAX kütüphanesi','NumPy benzeri kodu otomatik türev ve derlemeyle hızlandırılmış donanımda çalıştıran kütüphane.',4,'PyTorch'],
+ ['scikit-learn','Klasik makine öğrenmesi kütüphanesi','Klasik makine öğrenmesi algoritmaları, ön işleme ve değerlendirme araçları sunan Python kütüphanesi.',4,'PyTorch'],
+ ['NumPy','Sayısal Python','Python’da çok boyutlu dizilerle hızlı sayısal hesaplama yapmayı sağlayan temel kütüphane.',4,'PyTorch'],
+ ['pandas','Tablo verisi kütüphanesi','Tablo biçimindeki veriyi yüklemek, temizlemek ve dönüştürmek için kullanılan Python kütüphanesi.',4,'PyTorch'],
+ ['GPU','Grafik işlem birimi','Binlerce çekirdekle çok sayıda hesabı paralel yürüten işlemci. Derin öğrenmede matris işlemlerini hızlandırır.',4,'*'],
+ ['CUDA','NVIDIA paralel hesaplama platformu','NVIDIA GPU’larında genel amaçlı paralel hesaplama için platform ve programlama modeli.',4,'GPU'],
+ ['cuDNN','CUDA derin sinir ağı kütüphanesi','Evrişim ve normalleştirme gibi derin öğrenme işlemlerinin GPU için hızlandırılmış uygulamalarını sunan NVIDIA kütüphanesi.',4,'GPU'],
+ ['RAPIDS','GPU veri bilimi takımı','Veri bilimi iş akışlarını GPU üzerinde çalıştıran, NVIDIA destekli açık kaynak kütüphane takımı.',4,'GPU'],
+ ['cuDF','GPU veri çerçevesi','pandas’a benzer bir arayüzle tablo verisini GPU üzerinde işleyen RAPIDS kütüphanesi.',4,'GPU'],
+ ['cuML','GPU makine öğrenmesi','scikit-learn’e benzer bir arayüzle klasik makine öğrenmesi algoritmalarını GPU’da çalıştıran RAPIDS kütüphanesi.',4,'GPU'],
+ ['TensorRT','NVIDIA çıkarım hızlandırıcısı','Eğitilmiş modelleri NVIDIA GPU’larında hızlı çıkarım için en iyileyen geliştirme takımı.',4,'GPU'],
+ ['ONNX Runtime','ONNX çıkarım motoru','ONNX biçimindeki modelleri farklı donanımlarda çalıştıran çıkarım motoru.',4,'GPU'],
+ ['Mixed Precision','Karma hassasiyet','Eğitimde 16 bit ve 32 bit kayan noktalı sayıları birlikte kullanarak hızı artırır ve belleği azaltır.',4,'GPU'],
+ ['Quantization','Nicemleme','Ağırlıkları ve etkinleşmeleri daha az bitle, örneğin 8 bit tamsayıyla temsil ederek modeli küçültür ve hızlandırır.',4,'GPU'],
+ ['VRAM','GPU belleği','GPU üzerindeki bellek. Model ağırlıkları, etkinleşmeler ve yığın boyutu bu belleğe sığmalıdır.',4,'GPU']
+];
+for(const [en,tr,description,g] of more){terms.push([en,tr,description]);topicOf.push(g)}
+// Meaningful bridges between the new words and the existing ones.
+const bridges=[
+ ['MONAI','Medical Imaging','MONAI tıbbi görüntüleme iş akışları için tasarlanmıştır.'],
+ ['U-Net','Segmentation','U-Net piksel düzeyinde bölütleme yapar.'],
+ ['Dice Coefficient','Intersection over Union','İkisi de iki maskenin örtüşmesini ölçer.'],
+ ['Dice Loss','Dice Coefficient','Dice kaybı, Dice katsayısından türetilir.'],
+ ['VAE','Autoencoder','VAE, otokodlayıcının olasılıksal bir türüdür.'],
+ ['Diffusion Model','U-Net','Birçok difüzyon modeli gürültüyü tahmin etmek için U-Net kullanır.'],
+ ['Self-supervised Learning','DINOv2','DINOv2 özdenetimli öğrenmeyle eğitilmiştir.'],
+ ['Linear Probe','Frozen Features','Doğrusal yoklama sabit özelliklerin üzerine kurulur.'],
+ ['CLIP','Contrastive Learning','CLIP görüntü ve metni karşıtlık öğrenmesiyle eşler.'],
+ ['GPT','Decoder','GPT yalnızca kod çözücü bloklardan oluşur.'],
+ ['BERT','Encoder','BERT yalnızca kodlayıcı bloklardan oluşur.'],
+ ['Flash Attention','GPU','Flash Attention GPU bellek erişimini azaltarak hızlanır.'],
+ ['LoRA','Fine-tuning','LoRA verimli bir ince ayar yöntemidir.'],
+ ['ONNX Runtime','ONNX','ONNX Runtime, ONNX biçimindeki modelleri çalıştırır.'],
+ ['cuDF','pandas','cuDF, pandas’a benzer bir arayüz sunar.'],
+ ['cuML','scikit-learn','cuML, scikit-learn’e benzer bir arayüz sunar.'],
+ ['RAPIDS','cuDF','cuDF, RAPIDS takımının bir parçasıdır.'],
+ ['RAPIDS','cuML','cuML, RAPIDS takımının bir parçasıdır.'],
+ ['Tensor','NumPy','PyTorch tensörleri NumPy dizilerine benzer.'],
+ ['Autograd','Backpropagation','Autograd geri yayılımı otomatik yürütür.'],
+ ['SGD','Mini-batch','SGD her adımda bir küçük yığın kullanır.'],
+ ['Cross-validation','Validation Set','Çapraz doğrulama doğrulama kümesini katlar arasında döndürür.'],
+ ['Precision','Recall','F1 skoru bu iki ölçüyü birleştirir.'],
+ ['Class Imbalance','Focal Loss','Odak kaybı sınıf dengesizliğine karşı kullanılır.'],
+ ['Vanishing Gradient','Residual Connection','Artık bağlantılar gradyanın kaybolmasını azaltır.'],
+ ['LSTM','Recurrent Network','LSTM bir yinelemeli ağ türüdür.'],
+ ['Retrieval-Augmented Generation','Hallucination','RAG halüsinasyonu azaltmak için kaynak belgeler kullanır.'],
+ ['Mixed Precision','VRAM','Karma hassasiyet GPU belleği kullanımını azaltır.']
+];
+const termCount=terms.length;
+const group=i=>i>=termCount?i-termCount:topicOf[i];
+// Centre words: general terms that act like k-means centroids; every other term joins the nearest one in its field.
+const clusters={
+ 0:[21,22,23,24,28,29,30,31,32,33,34,35],   // Transformer
+ 1:[2,3,4,5,25,26,27,36],                    // Attention
+ 6:[7,8,43],                                 // Vision Transformer
+ 9:[42,44,45,46,47,48,49],                   // CNN
+ 41:[10,11,37,38,39,40,50,51,52],            // Object Detection
+ 13:[15,53,54,55,56,61,62,63,64,67,68],      // MLP
+ 57:[14,58,59,60],                           // Activation Function
+ 12:[65,66],                                 // Autoencoder
+ 18:[16,17,83],                              // Loss Function
+ 20:[19,69,70,71,72,73,74,75,80,81,82],      // Gradient Descent
+ 77:[76,78,79,84]                            // Overfitting
+};
+const indexOf=name=>{const i=terms.findIndex(t=>t[0]===name);if(i<0)throw new Error('Unknown term: '+name);return i};
+for(const [en,,,,centre] of more)if(centre==='*')clusters[indexOf(en)]=[];
+for(const [en,,,,centre] of more)if(centre!=='*')clusters[indexOf(centre)].push(indexOf(en));
+const centres=Object.keys(clusters).map(Number);
+const centreOf=terms.map((_,i)=>i);
+for(const c of centres)for(const m of clusters[c])centreOf[m]=c;
+const isCentre=i=>centreOf[i]===i;
+const linked=(a,b)=>links.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+for(const c of centres)for(const m of clusters[c])if(!linked(m,c))links.push([m,c,terms[m][0]+', '+terms[c][0]+' merkezli kümede yer alır.']);
+for(const [a,b,why] of bridges){const x=indexOf(a),y=indexOf(b);if(!linked(x,y))links.push([x,y,why])}
+for(let g=0;g<groups.length;g++){
+ const own=centres.filter(c=>topicOf[c]===g);
+ for(let k=1;k<own.length;k++)if(!linked(own[k-1],own[k]))links.push([own[k-1],own[k],'İkisi de '+groups[g].toLowerCase()+' alanının merkez kavramlarındandır.']);
+}
+const segments=28;
+const ropes=links.map(([a,b])=>({a,b,y:new Float64Array(segments+1),v:new Float64Array(segments+1),points:[]}));
+const visible=terms.map(()=>true);
+const el=id=>document.getElementById(id);
+const field=document.querySelector('.field'),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),tag=document.querySelector('.tag');
+let selected=null,hover=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0,last=0,frame,dragging=null,justDragged=false;
+const tau=Math.PI*2, rotation=Math.random()*tau;
+const pins=[];
+const polar=(angle,r)=>({x:.5+r*Math.cos(angle),y:.5+r*Math.sin(angle)});
+const positions=[];
+// Centres spread across their field's quarter of the disc.
+for(let g=0;g<groups.length;g++){
+ const own=centres.filter(c=>topicOf[c]===g),span=tau/groups.length,sector=rotation+g*span;
+ own.forEach((c,k)=>{
+  const angle=sector+(k+.5)/own.length*span;
+  positions[c]=polar(angle,own.length>2?(k%2?.355:.19):.3);
+ });
+}
+// Members scatter around their centre, kept apart from every pin already placed.
+for(const c of centres){
+ const n=clusters[c].length,reach=.05+.018*Math.sqrt(n);
+ for(const m of clusters[c]){
+  let best=-1,point;
+  for(let attempt=0;attempt<160;attempt++){
+   const a=Math.random()*tau,r=reach*(.45+.55*Math.sqrt(Math.random()));
+   const candidate={x:positions[c].x+r*Math.cos(a),y:positions[c].y+r*Math.sin(a)};
+   if(Math.hypot(candidate.x-.5,candidate.y-.5)>.44)continue;
+   // k-means rule: a member lies closer to its own centre than to any other centre.
+   const own=Math.hypot(candidate.x-positions[c].x,candidate.y-positions[c].y);
+   if(centres.some(o=>o!==c&&Math.hypot(candidate.x-positions[o].x,candidate.y-positions[o].y)<own))continue;
+   const others=positions.filter(Boolean);
+   const distance=Math.min(...others.map(p=>Math.hypot(candidate.x-p.x,candidate.y-p.y)));
+   if(distance>best){best=distance;point=candidate}
+  }
+  positions[m]=point||positions[c];
+ }
+}
+terms.forEach(([name,tr],i)=>{
+ const point=positions[i];
+ const b=document.createElement('button');b.className='pin';b.setAttribute('aria-label',name+' — '+tr);field.insertBefore(b,tag);
+ b.onclick=()=>{if(justDragged){justDragged=false;return}choose(i)};b.onpointerenter=b.onfocus=()=>{hover=i;invalidate()};b.onpointerleave=b.onblur=()=>{if(dragging?.i!==i){hover=null;invalidate()}};
+ // Grab a pin and pull it; on release it springs back to its resting place.
+ b.onpointerdown=e=>{
+  if(e.button!==0)return;
+  dragging={i,id:e.pointerId,sx:e.clientX,sy:e.clientY,moved:false};
+  b.setPointerCapture(e.pointerId);
+ };
+ b.onpointermove=e=>{
+  if(dragging?.i!==i||dragging.id!==e.pointerId)return;
+  if(!dragging.moved&&Math.hypot(e.clientX-dragging.sx,e.clientY-dragging.sy)<4)return;
+  if(!dragging.moved){dragging.moved=true;field.classList.add('dragging')}
+  const p=pins[i],{x,y}=toWorld(e.clientX,e.clientY);
+  p.ox=x-(p.X-p.ox);p.oy=y-(p.Y-p.oy);p.vx=p.vy=0;hover=i;invalidate();
+ };
+ b.onpointerup=b.onpointercancel=e=>{
+  if(dragging?.i!==i)return;
+  if(dragging.moved){justDragged=e.type==='pointerup';field.classList.remove('dragging');if(paused){pins[i].ox=pins[i].oy=0}}
+  dragging=null;invalidate();
+ };
+ pins.push({...point,b,angle:Math.atan2(point.y-.5,point.x-.5),radius:Math.hypot(point.x-.5,point.y-.5),seed:Math.random()*tau,ox:0,oy:0,vx:0,vy:0});el('terms').add(new Option(name+' · '+tr,i));
+});
+function choose(i,relation=''){
+ if(!visible[i]){search.value='';searchTerms()}
+ document.querySelector('article').hidden=false;
+ selected=i;el('terms').value=i;el('group').textContent=groups[group(i)];[el('name').textContent,el('translation').textContent,el('description').textContent]=terms[i];
+ el('relation').hidden=!relation;el('relation').textContent=relation;el('links').replaceChildren();
+ for(const [a,b,why] of links){if(a!==i&&b!==i)continue;let j=a===i?b:a;const btn=document.createElement('button');btn.textContent=terms[j][0];btn.onclick=()=>choose(j,why);el('links').append(btn)}
+ pins.forEach((p,j)=>p.b.setAttribute('aria-pressed',String(j===i)));invalidate();
+}
+function invalidate(){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)}
+const normalize=text=>text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i');
+const search=el('search');
+function searchTerms(){
+ const query=normalize(search.value.trim()), results=el('results');
+ results.replaceChildren();
+ hover=null;
+ el('terms').replaceChildren(new Option('Bir kavram seç…',''));
+ terms.forEach(([name,tr],i)=>{
+  visible[i]=normalize(name+' '+tr).includes(query);
+  pins[i].b.hidden=!visible[i];
+  if(visible[i])el('terms').add(new Option(name+' · '+tr,i));
+ });
+ const first=visible.indexOf(true);
+ if(selected!==null&&visible[selected])el('terms').value=selected;
+ else clearSelection();
+ el('terms').disabled=first<0;
+ invalidate();
+ if(!query){el('status').textContent='';return}
+ terms.forEach(([name,tr],i)=>{
+  if(!normalize(name+' '+tr).includes(query))return;
+  const button=document.createElement('button');
+  button.textContent=name+' · '+tr;
+  button.onclick=()=>{hover=null;choose(i)};
+  results.append(button);
+ });
+ const count=results.children.length;
+ el('status').textContent=count?count+' eşleşme':'Eşleşen terim bulunamadı.';
+}
+search.addEventListener('input',searchTerms);
+search.addEventListener('keydown',event=>{
+ if(event.key==='Enter')el('results').firstElementChild?.click();
+ if(event.key==='Escape'){search.value='';searchTerms()}
+});
+// View: the world is a fixed SHAPE-wide, 1-tall box, so the map's shape never changes with the field's size.
+// It is fitted and centred in the field, then zoom (z) and pan (tx, ty, in CSS px) place it on screen.
+const SHAPE=1.6,view={z:1,tx:0,ty:0};
+function layoutFrame(){
+ const W=field.clientWidth,H=field.clientHeight,k=Math.min(W/SHAPE,H)*.98,cx=(W-SHAPE*k)/2,cy=(H-k)/2;
+ return{W,H,k,u:k*view.z,ox:cx*view.z+view.tx,oy:cy*view.z+view.ty};
+}
+const toWorld=(clientX,clientY)=>{const box=field.getBoundingClientRect(),f=layoutFrame();return{x:(clientX-box.left-f.ox)/f.u,y:(clientY-box.top-f.oy)/f.u}};
+function zoomAt(mx,my,factor){
+ const z=Math.max(.5,Math.min(5,view.z*factor)),k=z/view.z;
+ view.tx=mx-(mx-view.tx)*k;view.ty=my-(my-view.ty)*k;view.z=z;invalidate();
+}
+function draw(now){
+ const dt=Math.min((now-last)/1000,.04);last=now;if(!paused)phase+=dt;
+ const W=field.clientWidth,H=field.clientHeight,dpr=Math.min(devicePixelRatio||1,2),pw=Math.round(W*dpr),ph=Math.round(H*dpr);
+ if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
+ const f=layoutFrame(),u=f.u,ox=f.ox,oy=f.oy,thin=1/Math.sqrt(view.z);
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,pw,ph);
+ ctx.setTransform(u*dpr,0,0,u*dpr,ox*dpr,oy*dpr);
+ field.style.backgroundSize=17*view.z+'px '+17*view.z+'px';field.style.backgroundPosition=view.tx+'px '+view.ty+'px';
+ function stroke(x,y,X,Y,c,size){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.strokeStyle=c;ctx.lineWidth=size;ctx.stroke()}
+ function dot(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fillStyle=c;ctx.fill()}
+ pins.forEach((p,i)=>{
+  const angle=p.angle-rotation;
+  const ripple=.026*Math.sin(3*angle-phase*.48)+.014*Math.sin(5*angle+phase*.31);
+  const radius=p.radius+ripple*(p.radius/.445)**2;
+  const bx=.5+radius*Math.cos(p.angle)+.003*Math.sin(phase*.43+p.seed);
+  const by=.5+radius*Math.sin(p.angle)+.003*Math.cos(phase*.36+p.seed);
+  p.X=SHAPE/2+(bx-.5)*SHAPE;p.Y=by;
+  // Released pins return on a lightly damped spring.
+  if(dragging?.i!==i&&(p.ox||p.oy)){
+   for(let s=0;s<4;s++){const h=dt/4;p.vx+=h*(-140*p.ox-13*p.vx);p.vy+=h*(-140*p.oy-13*p.vy);p.ox+=h*p.vx;p.oy+=h*p.vy}
+   if(Math.abs(p.ox)+Math.abs(p.oy)<1e-4&&Math.abs(p.vx)+Math.abs(p.vy)<1e-3)p.ox=p.oy=p.vx=p.vy=0;
+  }
+  p.X+=p.ox;p.Y+=p.oy;
+  p.b.style.left=p.X*u+ox+'px';p.b.style.top=p.Y*u+oy+'px';
+ });
+ const active=hover??selected;
+ for(const rope of ropes){
+  const {a,b,y,v}=rope;
+  rope.points.length=0;
+  if(!visible[a]||!visible[b])continue;
+  const from=pins[a],to=pins[b],dx=to.X-from.X,dy=to.Y-from.Y,len=Math.hypot(dx,dy)||1;
+  // Fixed ends and damped transverse motion along the string.
+  if(!paused)for(let step=0;step<4;step++){
+   const h=dt/4;
+   for(let k=1;k<segments;k++)v[k]+=h*(2100*(y[k-1]+y[k+1]-2*y[k])-3.4*v[k]);
+   for(let k=1;k<segments;k++)y[k]+=h*v[k];
+  }
+  ctx.beginPath();
+  for(let k=0;k<=segments;k++){
+   const u=k/segments,x=from.X+dx*u-dy/len*y[k],py=from.Y+dy*u+len*.23*u*(1-u)+dx/len*y[k];
+   rope.points.push([x,py]);if(k===0)ctx.moveTo(x,py);else ctx.lineTo(x,py);
+  }
+  const highlight=a===active||b===active;
+  ctx.strokeStyle=highlight?colors[group(active)]:'#9cad9e';ctx.lineWidth=(highlight?.0028:.0015)*thin;ctx.stroke();
+ }
+ pins.forEach((p,i)=>{
+  if(!visible[i])return;
+  const c=colors[group(i)],broad=isCentre(i);
+  if(!broad){const o=pins[centreOf[i]],angle=Math.atan2(p.Y-o.Y,p.X-o.X)+.65;stroke(p.X,p.Y,p.X+.029*Math.cos(angle),p.Y+.029*Math.sin(angle),c,.0024)}
+  dot(p.X,p.Y,broad?.018:.0045,c);
+  if(i===active){ctx.beginPath();ctx.arc(p.X,p.Y,broad?.025:.013,0,tau);ctx.strokeStyle=c;ctx.lineWidth=.0016;ctx.stroke()}
+ });
+ // Centre words stay labelled, like named centroids.
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.textAlign='center';ctx.textBaseline='top';ctx.lineJoin='round';
+ const labelSize=Math.max(f.k<400?8.5:10.5,Math.min(13,f.k/50));ctx.font='600 '+Math.round(labelSize*dpr)+'px "Source Serif 4",Georgia,serif';
+ const placed=[],lineH=labelSize*1.25*dpr,overlaps=r=>placed.some(q=>r.x<q.x+q.w&&q.x<r.x+r.w&&r.y<q.y+q.h&&q.y<r.y+r.h);
+ for(const c of centres){
+  if(!visible[c]||c===active)continue;
+  const p=pins[c],w=ctx.measureText(terms[c][0]).width+6*dpr,x=(p.X*u+ox)*dpr,cy=(p.Y*u+oy)*dpr,gap=.026*u*dpr;
+  // Below the dot by default; above it when that would collide with a label already drawn.
+  const below=cy+gap,above=cy-gap-lineH;
+  let y=below;if(overlaps({x:x-w/2,y:below,w,h:lineH}))y=above;
+  placed.push({x:x-w/2,y,w,h:lineH});
+  ctx.lineWidth=(labelSize>10?4:3)*dpr;ctx.strokeStyle='#fbfaf6';ctx.strokeText(terms[c][0],x,y);
+  ctx.fillStyle='#1b1b18';ctx.fillText(terms[c][0],x,y);
+ }
+ // Zoomed in, the small pins' words fade in too (skipped where they would collide or sit off-screen).
+ const reveal=Math.max(0,Math.min(1,(view.z-1.5)/.7));
+ if(reveal>0){
+  const small=Math.max(10,Math.min(12.5,labelSize-.5)),h=small*1.3*dpr;
+  ctx.globalAlpha=reveal;ctx.textAlign='left';ctx.textBaseline='middle';
+  ctx.font='400 '+Math.round(small*dpr)+'px "Source Serif 4",Georgia,serif';
+  pins.forEach((p,i)=>{
+   if(isCentre(i)||!visible[i]||i===active)return;
+   const x=(p.X*u+ox)*dpr,y=(p.Y*u+oy)*dpr;
+   if(x<-20*dpr||y<-20*dpr||x>pw||y>ph+20*dpr)return;
+   const lx=x+(.0045*u+5)*dpr,w=ctx.measureText(terms[i][0]).width+4*dpr,r={x:lx,y:y-h/2,w,h};
+   if(overlaps(r))return;
+   placed.push(r);
+   ctx.lineWidth=3*dpr;ctx.strokeStyle='#fbfaf6';ctx.strokeText(terms[i][0],lx,y);
+   ctx.fillStyle='#4a4840';ctx.fillText(terms[i][0],lx,y);
+  });
+  ctx.globalAlpha=1;
+ }
+ ctx.restore();
+ tag.hidden=!visible[active];
+ if(!tag.hidden){const p=pins[active];tag.textContent=terms[active][0];tag.style.left=Math.max(90,Math.min(W-90,p.X*u+ox))+'px';tag.style.top=p.Y*u+oy+'px'}
+ if(!paused)frame=requestAnimationFrame(draw)
+}
+let previous=null;
+field.addEventListener('pointerleave',()=>{previous=null});
+field.addEventListener('pointermove',event=>{
+ const {x,y}=toWorld(event.clientX,event.clientY);
+ const prev=previous;previous={x,y};
+ if(panning)return;
+ if(paused||!prev)return;
+ const dx=x-prev.x,dy=y-prev.y,dist=dx*dx+dy*dy;
+ if(!dist)return;
+ for(const rope of ropes){
+  if(!visible[rope.a]||!visible[rope.b]||!rope.points.length)continue;
+  const p=pins[rope.a],q=pins[rope.b],lx=q.X-p.X,ly=q.Y-p.Y;
+  const impulse=Math.max(-.65,Math.min(.65,12*(dy*lx-dx*ly)/(Math.hypot(lx,ly)||1)));
+  for(let k=1;k<segments;k++){
+   const [sx,sy]=rope.points[k],u=Math.max(0,Math.min(1,((sx-prev.x)*dx+(sy-prev.y)*dy)/dist));
+   const proximity=1-Math.hypot(sx-prev.x-u*dx,sy-prev.y-u*dy)/.023;
+   if(proximity>0)rope.v[k]=Math.max(-1,Math.min(1,rope.v[k]+impulse*proximity));
+  }
+ }
+});
+function clearSelection(){
+ selected=null;hover=null;tag.hidden=true;document.querySelector('article').hidden=true;
+ el('terms').value='';pins.forEach(p=>p.b.setAttribute('aria-pressed','false'));invalidate();
+}
+field.addEventListener('click',e=>{
+ if(justPanned){justPanned=false;return}
+ if(!e.target.closest('.pin,.zoom'))clearSelection();
+});
+// Pan: drag the empty background. Zoom: mouse wheel (towards the cursor) or the + / − buttons.
+let panning=null,justPanned=false;
+field.addEventListener('pointerdown',e=>{
+ if(e.button!==0||e.target.closest('.pin,.zoom'))return;
+ panning={id:e.pointerId,sx:e.clientX,sy:e.clientY,tx:view.tx,ty:view.ty,moved:false};
+ field.setPointerCapture(e.pointerId);
+});
+field.addEventListener('pointermove',e=>{
+ if(!panning||panning.id!==e.pointerId)return;
+ const dx=e.clientX-panning.sx,dy=e.clientY-panning.sy;
+ if(!panning.moved&&Math.hypot(dx,dy)<4)return;
+ if(!panning.moved){panning.moved=true;field.classList.add('panning')}
+ view.tx=panning.tx+dx;view.ty=panning.ty+dy;invalidate();
+});
+const endPan=e=>{
+ if(!panning||panning.id!==e.pointerId)return;
+ if(panning.moved){justPanned=e.type==='pointerup';field.classList.remove('panning')}
+ panning=null;
+};
+field.addEventListener('pointerup',endPan);field.addEventListener('pointercancel',endPan);
+field.addEventListener('wheel',e=>{
+ e.preventDefault();
+ const box=field.getBoundingClientRect();
+ zoomAt(e.clientX-box.left,e.clientY-box.top,Math.exp(-e.deltaY*(e.deltaMode===1?.05:.0016)));
+},{passive:false});
+el('zoom-in').onclick=()=>zoomAt(field.clientWidth/2,field.clientHeight/2,1.3);
+el('zoom-out').onclick=()=>zoomAt(field.clientWidth/2,field.clientHeight/2,1/1.3);
+el('zoom-reset').onclick=()=>{view.z=1;view.tx=view.ty=0;invalidate()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')clearSelection()});
+function motion(){el('motion').textContent=paused?'Süzülmeyi başlat':'Süzülmeyi duraklat'}el('motion').onclick=()=>{paused=!paused;motion();invalidate()};el('terms').onchange=e=>e.target.value===''?clearSelection():choose(+e.target.value);new ResizeObserver(invalidate).observe(field);motion();clearSelection();
+</script>
+<script>
+'use strict';
+{
+ const index=document.querySelector('.index');
+ document.querySelector('.caption.foot small').textContent=centres.length+' merkez kavram · '+termCount+' terim';
+ // Close the dictionary column to bring the map to the centre; the choice is remembered.
+ const toggle=el('panel-toggle');
+ const setPanel=open=>{
+  document.body.classList.toggle('index-closed',!open);
+  toggle.setAttribute('aria-expanded',String(open));
+  toggle.textContent=open?'Dizini kapat':'Dizini aç';
+  try{localStorage.setItem('kavram-index-open',open?'1':'0')}catch{}
+ };
+ toggle.onclick=()=>setPanel(document.body.classList.contains('index-closed'));
+ try{if(localStorage.getItem('kavram-index-open')==='0')setPanel(false)}catch{}
+ let para=null,letter='';
+ [...Array(termCount).keys()].sort((a,b)=>terms[a][0].localeCompare(terms[b][0],'en',{sensitivity:'base'})).forEach(i=>{
+  const first=terms[i][0][0].toUpperCase();
+  if(first!==letter){letter=first;para=document.createElement('p');const l=document.createElement('span');l.className='letter';l.textContent=letter;para.append(l);index.append(para)}
+  const b=document.createElement('button'),hw=document.createElement('b');
+  hw.textContent=terms[i][0];b.append(hw);b.onclick=()=>choose(i);const e=document.createElement('span');e.className='entry';e.append(b,' '+terms[i][1]);para.append(e);
+ });
+ const back=document.createElement('button');back.className='back';back.textContent='Dizine dön';back.onclick=()=>{clearSelection();search.focus()};document.querySelector('article').append(back);
+ new MutationObserver(()=>{for(const b of el('results').children){if(b.firstElementChild)continue;const [n,...t]=b.textContent.split(' · ');const hw=document.createElement('b');hw.textContent=n;b.replaceChildren(hw,' '+t.join(' · '))}}).observe(el('results'),{childList:true});
+}
+</script></html>

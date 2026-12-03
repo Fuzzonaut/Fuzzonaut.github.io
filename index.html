@@ -11,8 +11,8 @@
   <meta property="og:url" content="https://fuzzonaut.me/">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%2305060b'/%3E%3Ccircle cx='5' cy='5' r='1.6' fill='%23ffae5c'/%3E%3Ccircle cx='11' cy='5' r='1.6' fill='%23ff7aa8'/%3E%3Ccircle cx='5' cy='11' r='1.6' fill='%23ff7aa8'/%3E%3Ccircle cx='11' cy='11' r='1.6' fill='%23a98bff'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=4">
-  <script src="main.js?v=4" defer></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script src="main.js?v=5" defer></script>
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -24,6 +24,17 @@
     <span class="bh-lens"></span>
     <span class="bh-core"></span>
   </button>
+  <button class="orbit" id="orbit" type="button" aria-label="Something in orbit" aria-expanded="false" aria-controls="signal">
+    <span class="orbit-ring orbit-ring-a"><span class="moon"></span></span>
+    <span class="orbit-ring orbit-ring-b"><span class="moon"></span></span>
+    <span class="orbit-ring orbit-ring-c"><span class="moon"></span></span>
+    <span class="orbit-planet"></span>
+  </button>
+  <aside class="card portal signal" id="signal" inert>
+    <p class="label reveal" style="--i:0">signal intercepted</p>
+    <p class="reveal" style="--i:1">first object to reach a stable orbit: a turkish ai glossary. 171 terms gathered around their centre words like k-means clusters. grab a pin, pull it, let it snap back.</p>
+    <a class="portal-link reveal" style="--i:2" href="kavram-yorungesi/">kavram yörüngesi →</a>
+  </aside>
   <aside class="card portal" id="portal" inert>
     <p class="label reveal" style="--i:0">event horizon</p>
     <p class="reveal" style="--i:1">nothing past this point yet. for now, enjoy</p>
@@ -57,7 +68,7 @@
           This place was abandoned for a year and now I've decided to rebuild it and hopefully not let it rot
           again. Enjoy the silly little astronaut for now. Hopefully I will come up with more fun stuff.
         </p>
-        <p class="signoff reveal" style="--i:4">the rest of the site is still in orbit. check back soon.</p>
+        <p class="signoff reveal" style="--i:4">the rest of the site is still in orbit. one satellite already made it, bottom left. check back soon.</p>
       </article>
     </section>
   </main>
