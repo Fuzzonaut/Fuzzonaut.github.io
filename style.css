@@ -495,3 +495,7 @@ html.intro-done :is(.blackhole, .orbit, .system) { animation-delay: .35s; }
   .sys-planet { transform: translate(-50%, -50%) rotate(calc(var(--start) * -1)); }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* While the pocket solar system is open, the page text steps back so the planets read cleanly. */
+main { transition: opacity .6s ease; }
+body:has(.system.open) main { opacity: .06; }
