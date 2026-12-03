@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://fuzzonaut.me/">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%2305060b'/%3E%3Ccircle cx='5' cy='5' r='1.6' fill='%23ffae5c'/%3E%3Ccircle cx='11' cy='5' r='1.6' fill='%23ff7aa8'/%3E%3Ccircle cx='5' cy='11' r='1.6' fill='%23ff7aa8'/%3E%3Ccircle cx='11' cy='11' r='1.6' fill='%23a98bff'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
   <script>
     // Galaxy intro: once per session, never with reduced motion. Set before first paint so the page doesn't flash.
     try {
@@ -20,7 +20,7 @@
       }
     } catch (e) {}
   </script>
-  <script src="main.js?v=8" defer></script>
+  <script src="main.js?v=9" defer></script>
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -77,33 +77,23 @@
 
   <main>
     <section class="hero">
-      <h1 class="sr-only">WIP: fuzzonaut.me is under construction</h1>
+      <h1 class="sr-only">Fuzzonaut</h1>
       <div class="hero-inner">
-        <div id="wip">
-          <noscript><p class="wip-fallback">WIP</p></noscript>
+        <div id="wip" aria-hidden="true">
+          <noscript><p class="wip-fallback">FUZZONAUT</p></noscript>
         </div>
-        <p class="caption" aria-hidden="true">fuzzonaut.me is under construction<span class="caret">_</span></p>
+        <div class="intro-text">
+          <p>
+            Hello there! My name is Fuzzonaut. I'm a humble internet traveller and this place will be my little
+            playground. I make games, little projects and write silly little blogs similar to this intro.
+          </p>
+          <p>
+            This place was abandoned for a year and now I've decided to rebuild it and hopefully not let it rot
+            again. Enjoy the silly little astronaut for now. Hopefully I will come up with more fun stuff.
+          </p>
+          <p class="signoff">the rest of the site is still in orbit. one satellite already made it, bottom left. check back soon.</p>
+        </div>
       </div>
-      <a class="cue" href="#about">
-        <span>who am i</span>
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-    </section>
-
-    <section class="about" id="about">
-      <article class="card about-card">
-        <p class="label reveal" style="--i:0">incoming transmission</p>
-        <h2 class="reveal" style="--i:1">Fuzzonaut</h2>
-        <p class="reveal" style="--i:2">
-          Hello there! My name is Fuzzonaut. I'm a humble internet traveller and this place will be my little
-          playground. I make games, little projects and write silly little blogs similar to this intro.
-        </p>
-        <p class="reveal" style="--i:3">
-          This place was abandoned for a year and now I've decided to rebuild it and hopefully not let it rot
-          again. Enjoy the silly little astronaut for now. Hopefully I will come up with more fun stuff.
-        </p>
-        <p class="signoff reveal" style="--i:4">the rest of the site is still in orbit. one satellite already made it, bottom left. check back soon.</p>
-      </article>
     </section>
   </main>
 </body>

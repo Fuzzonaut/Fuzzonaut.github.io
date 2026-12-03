@@ -10,46 +10,90 @@
   const hole = document.getElementById('blackhole');
   const portal = document.getElementById('portal');
 
-  // ---------- WIP bitmap: blocky letters, each cell rendered as SUB x SUB dots ----------
+  // ---------- name bitmap: blocky letters, each cell rendered as SUB x SUB dots ----------
   const GLYPHS = {
-    W: [
-      'XX.........XX',
-      'XX.........XX',
-      'XX....X....XX',
-      'XX...XXX...XX',
-      'XX..XX.XX..XX',
-      'XX.XX...XX.XX',
-      'XXXX.....XXXX',
-      'XXX.......XXX',
-      'XX.........XX',
+    F: [
+      'XXXXXXXX',
+      'XXXXXXXX',
+      'XX......',
+      'XX......',
+      'XXXXXX..',
+      'XXXXXX..',
+      'XX......',
+      'XX......',
+      'XX......',
     ],
-    I: [
-      'XXXXXX',
-      'XXXXXX',
-      '..XX..',
-      '..XX..',
-      '..XX..',
-      '..XX..',
-      '..XX..',
-      'XXXXXX',
-      'XXXXXX',
-    ],
-    P: [
-      'XXXXXXXX.',
-      'XXXXXXXXX',
+    U: [
+      'XX.....XX',
+      'XX.....XX',
+      'XX.....XX',
+      'XX.....XX',
+      'XX.....XX',
       'XX.....XX',
       'XX.....XX',
       'XXXXXXXXX',
-      'XXXXXXXX.',
-      'XX.......',
-      'XX.......',
-      'XX.......',
+      '.XXXXXXX.',
+    ],
+    Z: [
+      'XXXXXXXXX',
+      'XXXXXXXXX',
+      '......XX.',
+      '.....XX..',
+      '....XX...',
+      '...XX....',
+      '..XX.....',
+      'XXXXXXXXX',
+      'XXXXXXXXX',
+    ],
+    O: [
+      '.XXXXXXX.',
+      'XXXXXXXXX',
+      'XX.....XX',
+      'XX.....XX',
+      'XX.....XX',
+      'XX.....XX',
+      'XX.....XX',
+      'XXXXXXXXX',
+      '.XXXXXXX.',
+    ],
+    N: [
+      'XX.....XX',
+      'XXX....XX',
+      'XXXX...XX',
+      'XX.XX..XX',
+      'XX..XX.XX',
+      'XX...XXXX',
+      'XX....XXX',
+      'XX.....XX',
+      'XX.....XX',
+    ],
+    A: [
+      '..XXXXX..',
+      '.XXXXXXX.',
+      'XX.....XX',
+      'XX.....XX',
+      'XXXXXXXXX',
+      'XXXXXXXXX',
+      'XX.....XX',
+      'XX.....XX',
+      'XX.....XX',
+    ],
+    T: [
+      'XXXXXXXX',
+      'XXXXXXXX',
+      '...XX...',
+      '...XX...',
+      '...XX...',
+      '...XX...',
+      '...XX...',
+      '...XX...',
+      '...XX...',
     ],
   };
-  const WORD = 'WIP';
+  const WORD = 'FUZZONAUT';
   const GAP = 2;
-  const SUB = 2;
-  const ROWS = GLYPHS.W.length;
+  const SUB = 1;
+  const ROWS = GLYPHS.F.length;
 
   // Palette across the word: amber -> pink -> violet
   const STOPS = [[255, 174, 92], [255, 122, 168], [169, 139, 255]];
@@ -649,21 +693,6 @@
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && sysOpen) setSystem(false); });
   addEventListener('resize', placeSystem);
   placeSystem();
-
-  // ---------- about card opens when scrolled into view ----------
-  // Observe the section, not the card: the card's clip-path collapses its visible area to zero.
-  const card = document.querySelector('.about-card');
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) {
-        card.classList.add('open');
-        io.disconnect();
-      }
-    }, { threshold: 0.3 });
-    io.observe(card.parentElement);
-  } else {
-    card.classList.add('open');
-  }
 
   layout();
   requestAnimationFrame(frame);
