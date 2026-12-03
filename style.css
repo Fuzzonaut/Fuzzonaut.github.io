@@ -431,43 +431,43 @@ main { position: relative; z-index: 1; }
 .orbit:focus-visible { outline: 1px dashed var(--amber); outline-offset: 10px; }
 .orbit span { position: absolute; pointer-events: none; }
 
-.orbit-planet {
-  inset: 34%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, #ffe2c2, var(--pink) 46%, #4a3380 100%);
+/* A pixel-art satellite (same pixel grid as the astronaut), bobbing and broadcasting from its antenna.
+   main.js draws the sprite into .sat and blinks the antenna light. */
+.sat {
+  --sat-px: 4px;
+  left: 50%;
+  top: 56%;
+  translate: -50% -50%;
+  filter: drop-shadow(0 0 8px rgba(169, 139, 255, .3));
+  animation: sat-drift 6s ease-in-out infinite;
+}
+.sat canvas { display: block; image-rendering: pixelated; }
+@keyframes sat-drift {
+  0%, 100% { transform: translateY(-2px) rotate(-7deg); }
+  50% { transform: translateY(3px) rotate(5deg); }
 }
 
-/* Each ring is a zero-size point at the centre, tilted; its moon rides an elliptical path around it. */
-.orbit-ring { left: 50%; top: 50%; width: 0; height: 0; }
-.orbit-ring::before {
-  content: "";
-  position: absolute;
-  left: calc(var(--rx) * -1);
-  top: calc(var(--ry) * -1);
-  width: calc(var(--rx) * 2);
-  height: calc(var(--ry) * 2);
-  border: 1px solid rgba(236, 230, 220, .16);
+/* Signal arcs rise from the antenna and fade out. */
+.sat-wave {
+  left: 50%;
+  top: 30%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 2px solid transparent;
+  border-top-color: rgba(255, 174, 92, .9);
   border-radius: 50%;
+  opacity: 0;
+  animation: sat-wave 2.4s ease-out infinite;
 }
-.orbit-ring-a { --rx: 44px; --ry: 13px; transform: rotate(-18deg); }
-.orbit-ring-b { --rx: 34px; --ry: 21px; transform: rotate(32deg); }
-.orbit-ring-c { --rx: 54px; --ry: 9px;  transform: rotate(7deg); }
-
-.moon {
-  left: 0;
-  top: 0;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  offset-rotate: 0deg;
-  animation: ride var(--period) linear infinite;
+.sat-wave:nth-child(2) { animation-delay: .8s; }
+.sat-wave:nth-child(3) { animation-delay: 1.6s; }
+@keyframes sat-wave {
+  0% { transform: translateY(6px) scale(.25); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(-8px) scale(1.25); opacity: 0; }
 }
-.orbit-ring-a .moon { --period: 5s;  background: var(--amber);  offset-path: path("M 0 -13 A 44 13 0 1 1 0 13 A 44 13 0 1 1 0 -13"); }
-.orbit-ring-b .moon { --period: 8s;  background: var(--pink);   offset-path: path("M 0 -21 A 34 21 0 1 0 0 21 A 34 21 0 1 0 0 -21"); animation-delay: -3s; }
-.orbit-ring-c .moon { --period: 13s; background: var(--violet); offset-path: path("M 0 -9 A 54 9 0 1 1 0 9 A 54 9 0 1 1 0 -9"); animation-delay: -6s; }
-.orbit:hover .moon, .orbit[aria-expanded="true"] .moon { animation-duration: calc(var(--period) / 3); }
-@keyframes ride { from { offset-distance: 0%; } to { offset-distance: 100%; } }
-@supports not (offset-path: path("M 0 0")) { .moon { display: none; } }
+.orbit:hover .sat-wave, .orbit[aria-expanded="true"] .sat-wave { animation-duration: 1.2s; }
 
 .signal {
   top: auto;
@@ -488,6 +488,7 @@ main { position: relative; z-index: 1; }
 @media (max-width: 600px) {
   #wip { width: 92vw; }
   #astronaut { --px: 2px; }
+  .sat { --sat-px: 3px; }
   :root { --bh-size: 64px; }
 }
 
@@ -497,7 +498,8 @@ main { position: relative; z-index: 1; }
   .card { clip-path: none; transition: none; }
   .portal:not(.open) { visibility: hidden; }
   .bh-disk::before { animation: none; }
-  .moon { animation: none; offset-distance: 30%; }
+  .sat { animation: none; transform: rotate(-6deg); }
+  .sat-wave { animation: none; opacity: 0; }
   .signal:not(.open) { visibility: hidden; }
   .system, .sys-rings span, .sys-scrim { transition: none; }
   .sys-orbit, .sys-planet { animation: none; }

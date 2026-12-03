@@ -11,8 +11,8 @@
   <meta property="og:url" content="https://fuzzonaut.me/">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%2305060b'/%3E%3Ccircle cx='5' cy='5' r='1.6' fill='%23ffae5c'/%3E%3Ccircle cx='11' cy='5' r='1.6' fill='%23ff7aa8'/%3E%3Ccircle cx='5' cy='11' r='1.6' fill='%23ff7aa8'/%3E%3Ccircle cx='11' cy='11' r='1.6' fill='%23a98bff'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=6">
-  <script src="main.js?v=6" defer></script>
+  <link rel="stylesheet" href="style.css?v=7">
+  <script src="main.js?v=7" defer></script>
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -50,11 +50,11 @@
     <span class="bh-lens"></span>
     <span class="bh-core"></span>
   </button>
-  <button class="orbit" id="orbit" type="button" aria-label="Something in orbit" aria-expanded="false" aria-controls="signal">
-    <span class="orbit-ring orbit-ring-a"><span class="moon"></span></span>
-    <span class="orbit-ring orbit-ring-b"><span class="moon"></span></span>
-    <span class="orbit-ring orbit-ring-c"><span class="moon"></span></span>
-    <span class="orbit-planet"></span>
+  <button class="orbit" id="orbit" type="button" aria-label="A satellite in orbit" aria-expanded="false" aria-controls="signal">
+    <span class="sat-wave"></span>
+    <span class="sat-wave"></span>
+    <span class="sat-wave"></span>
+    <span class="sat" id="sat"></span>
   </button>
   <aside class="card portal signal" id="signal" inert>
     <p class="label reveal" style="--i:0">signal intercepted</p>

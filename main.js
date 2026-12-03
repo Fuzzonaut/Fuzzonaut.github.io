@@ -443,7 +443,49 @@
     if (portalOpen && !hole.contains(e.target) && !portal.contains(e.target)) setPortal(false);
   });
 
-  // ---------- something in orbit: opens the intercepted-signal card (same hover / tap / keyboard rules) ----------
+  // ---------- pixel-art satellite (bottom-left): solar panels, body, antenna with a blinking light ----------
+  const SAT = [
+    '............p............',
+    '............K............',
+    '...........KwK...........',
+    'KKKKKKKK..KWWWK..KKKKKKKK',
+    'KBbBbBbK..KWGWK..KBbBbBbK',
+    'KbBbBbBKGGKWOWKGGKbBbBbBK',
+    'KBbBbBbKGGKWWWKGGKBbBbBbK',
+    'KbBbBbBK..KwGwK..KbBbBbBK',
+    'KKKKKKKK..KWWWK..KKKKKKKK',
+    '..........KKOKK..........',
+    '...........KOK...........',
+  ];
+  const SAT_PALETTE = {
+    K: '#14162a', W: '#f3f0ea', w: '#bdb8c9', G: '#8f94a8',
+    B: '#a98bff', b: '#4a3a96', O: '#ffae5c', p: '#ff7aa8',
+  };
+  const satCanvas = document.createElement('canvas');
+  satCanvas.width = SAT[0].length;
+  satCanvas.height = SAT.length;
+  satCanvas.style.width = `calc(var(--sat-px) * ${SAT[0].length})`;
+  satCanvas.style.height = `calc(var(--sat-px) * ${SAT.length})`;
+  const satCtx = satCanvas.getContext('2d');
+  function drawSatellite(lightOn) {
+    satCtx.clearRect(0, 0, satCanvas.width, satCanvas.height);
+    SAT.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        const ch = row[x];
+        if (ch === '.' || (ch === 'p' && !lightOn)) continue;
+        satCtx.fillStyle = SAT_PALETTE[ch];
+        satCtx.fillRect(x, y, 1, 1);
+      }
+    });
+  }
+  document.getElementById('sat').appendChild(satCanvas);
+  drawSatellite(true);
+  if (!reduceMotion) {
+    let blink = 0;
+    setInterval(() => drawSatellite(++blink % 4 !== 0), 450); // on, on, on, off
+  }
+
+  // ---------- satellite: opens the intercepted-signal card (same hover / tap / keyboard rules) ----------
   const orbit = document.getElementById('orbit');
   const signal = document.getElementById('signal');
   let signalOpen = false;
