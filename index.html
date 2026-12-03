@@ -11,13 +11,39 @@
   <meta property="og:url" content="https://fuzzonaut.me/">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%2305060b'/%3E%3Ccircle cx='5' cy='5' r='1.6' fill='%23ffae5c'/%3E%3Ccircle cx='11' cy='5' r='1.6' fill='%23ff7aa8'/%3E%3Ccircle cx='5' cy='11' r='1.6' fill='%23ff7aa8'/%3E%3Ccircle cx='11' cy='11' r='1.6' fill='%23a98bff'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=5">
-  <script src="main.js?v=5" defer></script>
+  <link rel="stylesheet" href="style.css?v=6">
+  <script src="main.js?v=6" defer></script>
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
 
   <div id="astronaut" aria-hidden="true"></div>
+
+  <!-- A pocket solar system: tiny in the top-left corner, flies to the centre when opened.
+       Each planet is a doorway to another site; give it an href (and a name) when that site exists. -->
+  <div class="sys-scrim" id="sys-scrim"></div>
+  <div class="system" id="system">
+    <div class="sys-rings" aria-hidden="true">
+      <span style="--r:118px"></span><span style="--r:166px"></span><span style="--r:216px"></span><span style="--r:266px"></span>
+    </div>
+    <div class="sys-body" id="sys-body" inert>
+      <div class="sys-orbit" style="--r:118px;--period:22s;--start:30deg">
+        <a class="sys-planet" aria-disabled="true" aria-label="Planet one: coming soon" style="--size:34px;--c1:#ffe2c2;--c2:#ff7aa8;--c3:#8a3b66"><span class="sys-label">soon</span></a>
+      </div>
+      <div class="sys-orbit" style="--r:166px;--period:34s;--start:160deg">
+        <a class="sys-planet" aria-disabled="true" aria-label="Planet two: coming soon" style="--size:46px;--c1:#e2d8ff;--c2:#a98bff;--c3:#3f2f7a"><span class="sys-label">soon</span></a>
+      </div>
+      <div class="sys-orbit" style="--r:216px;--period:48s;--start:250deg">
+        <a class="sys-planet" aria-disabled="true" aria-label="Planet three: coming soon" style="--size:40px;--c1:#d6fff6;--c2:#5fd1bf;--c3:#1d5a5e"><span class="sys-label">soon</span></a>
+      </div>
+      <div class="sys-orbit" style="--r:266px;--period:66s;--start:80deg">
+        <a class="sys-planet" aria-disabled="true" aria-label="Planet four: coming soon" style="--size:30px;--c1:#fff3cf;--c2:#ffc65c;--c3:#8a5a1d"><span class="sys-label">soon</span></a>
+      </div>
+      <button class="sys-sun" id="sys-sun" type="button" aria-label="Close the solar system"></button>
+      <p class="sys-hint">planets still forming. tap the sun to fly back.</p>
+    </div>
+    <button class="sys-open" id="sys-open" type="button" aria-label="Open the solar system" aria-expanded="false"></button>
+  </div>
 
   <button class="blackhole" id="blackhole" type="button" aria-label="Black hole" aria-expanded="false" aria-controls="portal">
     <span class="bh-disk"></span>

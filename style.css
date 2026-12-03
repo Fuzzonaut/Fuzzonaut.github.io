@@ -265,6 +265,151 @@ main { position: relative; z-index: 1; }
 }
 .portal-link:hover, .portal-link:focus-visible { color: var(--amber); border-color: var(--amber); }
 
+/* ---------- pocket solar system (top-left corner) ----------
+   Built at full size (560px) and scaled down into the corner, so it stays crisp when it flies to the centre.
+   main.js sets --closed, --open, --tx and --ty from the viewport. */
+.system {
+  --sys: 560px;
+  position: fixed;
+  left: var(--bh-inset);
+  top: var(--bh-inset);
+  z-index: 3;
+  width: var(--sys);
+  height: var(--sys);
+  transform-origin: 0 0;
+  transform: scale(var(--closed, .15));
+  transition: transform .9s cubic-bezier(.7, 0, .2, 1);
+  pointer-events: none;
+}
+.system.open {
+  z-index: 6;
+  transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--open, 1));
+}
+.system:not(.open):hover { transform: scale(calc(var(--closed, .15) * 1.12)); }
+
+.sys-open {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.sys-open:focus-visible { outline: 7px dashed var(--amber); outline-offset: 40px; }
+.system.open .sys-open { display: none; }
+
+.sys-rings span {
+  position: absolute;
+  left: calc(50% - var(--r));
+  top: calc(50% - var(--r));
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  border: 6px solid rgba(236, 230, 220, .13);
+  border-radius: 50%;
+  transition: border-width .9s cubic-bezier(.7, 0, .2, 1), border-color .9s;
+}
+.system.open .sys-rings span { border-width: 1px; border-color: rgba(236, 230, 220, .16); border-style: dashed; }
+
+.sys-body { position: absolute; inset: 0; }
+.system.open .sys-body { pointer-events: auto; }
+
+.sys-sun {
+  position: absolute;
+  left: calc(50% - 50px);
+  top: calc(50% - 50px);
+  width: 100px;
+  height: 100px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 32%, #fff3df, var(--amber) 42%, #ff7a5c 78%, #c24a5c 100%);
+  box-shadow: 0 0 60px 6px rgba(255, 174, 92, .28);
+  cursor: pointer;
+  transition: transform .4s cubic-bezier(.2, .8, .2, 1);
+}
+.system.open .sys-sun:hover { transform: scale(1.06); }
+.sys-sun:focus-visible { outline: 1px dashed var(--amber); outline-offset: 8px; }
+
+/* An orbit is a zero-size point at the centre that turns; its planet sits out at radius r and turns back,
+   so the planet and its label stay upright. */
+.sys-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  animation: sys-turn var(--period) linear infinite;
+}
+@keyframes sys-turn {
+  from { transform: rotate(var(--start)); }
+  to { transform: rotate(calc(var(--start) + 1turn)); }
+}
+.sys-planet {
+  position: absolute;
+  left: var(--r);
+  top: 0;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, var(--c1), var(--c2) 48%, var(--c3) 100%);
+  color: var(--fg);
+  text-decoration: none;
+  animation: sys-unturn var(--period) linear infinite;
+  transition: scale .3s cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes sys-unturn {
+  from { transform: translate(-50%, -50%) rotate(calc(var(--start) * -1)); }
+  to { transform: translate(-50%, -50%) rotate(calc(var(--start) * -1 - 1turn)); }
+}
+.sys-planet[aria-disabled="true"] { cursor: default; }
+.sys-planet[href] { cursor: pointer; }
+.system.open .sys-planet:hover, .sys-planet:focus-visible { scale: 1.15; }
+.sys-planet:focus-visible { outline: 1px dashed var(--amber); outline-offset: 6px; }
+
+/* Hovering any planet holds the whole system still, so it is easy to click. */
+.system:has(.sys-planet:hover) :is(.sys-orbit, .sys-planet),
+.system:has(.sys-planet:focus-visible) :is(.sys-orbit, .sys-planet) { animation-play-state: paused; }
+
+.sys-label,
+.sys-hint {
+  color: var(--muted);
+  font-size: calc(.72rem / var(--open, 1));
+  letter-spacing: .28em;
+  text-transform: lowercase;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+.sys-label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + .45rem);
+  transform: translateX(-50%);
+}
+.sys-planet:hover .sys-label, .sys-planet:focus-visible .sys-label { color: var(--amber); }
+.sys-hint {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 2.8rem / var(--open, 1));
+  width: calc(min(92vw, 34rem) / var(--open, 1));
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: normal;
+}
+.system.open .sys-label, .system.open .sys-hint { opacity: 1; transition-delay: .7s; }
+
+.sys-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: rgba(5, 6, 11, .86);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .6s ease, visibility 0s linear .6s;
+}
+.sys-scrim.open { opacity: 1; visibility: visible; transition: opacity .6s ease; }
+
 /* ---------- something in orbit (bottom-left corner) ---------- */
 :root { --orb-size: 84px; }
 
@@ -354,5 +499,9 @@ main { position: relative; z-index: 1; }
   .bh-disk::before { animation: none; }
   .moon { animation: none; offset-distance: 30%; }
   .signal:not(.open) { visibility: hidden; }
+  .system, .sys-rings span, .sys-scrim { transition: none; }
+  .sys-orbit, .sys-planet { animation: none; }
+  .sys-orbit { transform: rotate(var(--start)); }
+  .sys-planet { transform: translate(-50%, -50%) rotate(calc(var(--start) * -1)); }
   .reveal { opacity: 1; transform: none; transition: none; }
 }

@@ -469,6 +469,40 @@
     if (signalOpen && !orbit.contains(e.target) && !signal.contains(e.target)) setSignal(false);
   });
 
+  // ---------- pocket solar system: grows out of the top-left corner to the centre ----------
+  const system = document.getElementById('system');
+  const sysBody = document.getElementById('sys-body');
+  const sysOpenBtn = document.getElementById('sys-open');
+  const sysSun = document.getElementById('sys-sun');
+  const sysScrim = document.getElementById('sys-scrim');
+  const SYS = 560; // the system's full-size box, matches --sys in style.css
+  let sysOpen = false;
+  function placeSystem() {
+    const closed = hole.offsetWidth / SYS; // same footprint as the black hole
+    const open = Math.min(1, (Math.min(innerWidth, innerHeight) * 0.84) / SYS);
+    system.style.setProperty('--closed', closed.toFixed(4));
+    system.style.setProperty('--open', open.toFixed(4));
+    system.style.setProperty('--tx', `${((innerWidth - SYS * open) / 2 - system.offsetLeft).toFixed(1)}px`);
+    system.style.setProperty('--ty', `${((innerHeight - SYS * open) / 2 - system.offsetTop - 12).toFixed(1)}px`);
+  }
+  function setSystem(open) {
+    sysOpen = open;
+    system.classList.toggle('open', open);
+    sysScrim.classList.toggle('open', open);
+    sysBody.inert = !open;
+    sysOpenBtn.setAttribute('aria-expanded', String(open));
+    if (open) setTimeout(() => sysSun.focus({ preventScroll: true }), reduceMotion ? 0 : 500);
+    else sysOpenBtn.focus({ preventScroll: true });
+  }
+  sysOpenBtn.addEventListener('click', () => setSystem(true));
+  sysSun.addEventListener('click', () => setSystem(false));
+  sysScrim.addEventListener('click', () => setSystem(false));
+  // Planets without a destination yet do nothing; give one an href in index.html and it becomes a link.
+  for (const p of system.querySelectorAll('.sys-planet:not([href])')) p.addEventListener('click', (e) => e.preventDefault());
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && sysOpen) setSystem(false); });
+  addEventListener('resize', placeSystem);
+  placeSystem();
+
   // ---------- about card opens when scrolled into view ----------
   // Observe the section, not the card: the card's clip-path collapses its visible area to zero.
   const card = document.querySelector('.about-card');
