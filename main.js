@@ -274,9 +274,6 @@
     }
     astroState.halfW = astro.offsetWidth / 2;
     astroState.halfH = astro.offsetHeight / 2;
-    const bh = hole.getBoundingClientRect();
-    bhX = bh.left + bh.width / 2;
-    bhY = bh.top + bh.height / 2;
     laidOut = true;
   }
 
@@ -296,6 +293,12 @@
     smoothPointer.y += ((pointer ? pointer.y / H - 0.5 : 0) - smoothPointer.y) * 0.04 * f;
     const gravityTarget = portalOpen ? 1 : 0.15;
     gravity = reduceMotion ? gravityTarget : gravity + (gravityTarget - gravity) * 0.05 * f;
+    if (gravity > 0.01) {
+      // The black hole floats in the sky map and scrolls with the page, so find it every frame.
+      const bh = hole.getBoundingClientRect();
+      bhX = bh.left + bh.width / 2;
+      bhY = bh.top + bh.height / 2;
+    }
 
     for (let i = 0; i < starCount; i++) {
       const s = stars[i];
@@ -568,29 +571,47 @@
     requestAnimationFrame(frame);
   }
 
-  // ---------- black hole portal (hover, tap, or keyboard) ----------
-  let closeTimer = 0;
-  function setPortal(open) {
-    clearTimeout(closeTimer);
-    portalOpen = open;
-    portal.classList.toggle('open', open);
-    portal.inert = !open;
-    hole.setAttribute('aria-expanded', String(open));
+  // ---------- sky-map destinations with a card (black hole, satellite): hover, tap, or keyboard ----------
+  // Hovering anywhere on the slot (object, label or the open card) keeps the card open; touch and keyboard toggle.
+  function cardSlot(slot, button, card, onChange) {
+    let open = false;
+    let timer = 0;
+    const set = (v) => {
+      clearTimeout(timer);
+      if (v === open) return;
+      open = v;
+      if (v) fitCard(card);
+      card.classList.toggle('open', v);
+      card.inert = !v;
+      button.setAttribute('aria-expanded', String(v));
+      if (onChange) onChange(v);
+    };
+    slot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') set(true); });
+    slot.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(timer);
+      timer = setTimeout(() => set(false), 450);
+    });
+    // Mouse already opened it on hover, so a click keeps it open.
+    const toggle = (e) => set(e.pointerType === 'mouse' || !open);
+    button.addEventListener('click', toggle);
+    slot.querySelector('.dest').addEventListener('click', toggle);
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { set(false); button.focus(); } });
+    document.addEventListener('pointerdown', (e) => { if (open && !slot.contains(e.target)) set(false); });
   }
-  const closeSoon = () => {
-    clearTimeout(closeTimer);
-    closeTimer = setTimeout(() => setPortal(false), 450);
-  };
-  for (const el of [hole, portal]) {
-    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setPortal(true); });
-    el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') closeSoon(); });
+  // Slide a card sideways so it stays fully on screen.
+  function fitCard(card) {
+    card.style.setProperty('--shift', '0px');
+    const r = card.getBoundingClientRect();
+    const m = 12;
+    const vw = document.documentElement.clientWidth; // innerWidth grows with any overflow on phones
+    const shift = r.left < m ? m - r.left : r.right > vw - m ? vw - m - r.right : 0;
+    card.style.setProperty('--shift', `${shift.toFixed(1)}px`);
   }
-  // Mouse already opened it on hover, so a click keeps it open; touch and keyboard toggle.
-  hole.addEventListener('click', (e) => setPortal(e.pointerType === 'mouse' || !portalOpen));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && portalOpen) { setPortal(false); hole.focus(); } });
-  document.addEventListener('pointerdown', (e) => {
-    if (portalOpen && !hole.contains(e.target) && !portal.contains(e.target)) setPortal(false);
-  });
+  cardSlot(document.getElementById('slot-bh'), hole, portal, (v) => { portalOpen = v; });
+  // Closed cards still take up space, so keep them on screen too (or the page grows sideways on phones).
+  const fitCards = () => document.querySelectorAll('.field .card').forEach(fitCard);
+  addEventListener('resize', fitCards);
 
   // ---------- pixel-art satellite (bottom-left): solar panels, body, antenna with a blinking light ----------
   const SAT = [
@@ -634,34 +655,12 @@
     setInterval(() => drawSatellite(++blink % 4 !== 0), 450); // on, on, on, off
   }
 
-  // ---------- satellite: opens the intercepted-signal card (same hover / tap / keyboard rules) ----------
-  const orbit = document.getElementById('orbit');
-  const signal = document.getElementById('signal');
-  let signalOpen = false;
-  let signalTimer = 0;
-  function setSignal(open) {
-    clearTimeout(signalTimer);
-    signalOpen = open;
-    signal.classList.toggle('open', open);
-    signal.inert = !open;
-    orbit.setAttribute('aria-expanded', String(open));
-  }
-  for (const el of [orbit, signal]) {
-    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setSignal(true); });
-    el.addEventListener('pointerleave', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      clearTimeout(signalTimer);
-      signalTimer = setTimeout(() => setSignal(false), 450);
-    });
-  }
-  orbit.addEventListener('click', (e) => setSignal(e.pointerType === 'mouse' || !signalOpen));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && signalOpen) { setSignal(false); orbit.focus(); } });
-  document.addEventListener('pointerdown', (e) => {
-    if (signalOpen && !orbit.contains(e.target) && !signal.contains(e.target)) setSignal(false);
-  });
+  // ---------- satellite: opens the intercepted-signal card ----------
+  cardSlot(document.getElementById('slot-sat'), document.getElementById('orbit'), document.getElementById('signal'));
 
-  // ---------- pocket solar system: grows out of the top-left corner to the centre ----------
+  // ---------- pocket solar system: grows out of its slot in the sky map to the centre of the screen ----------
   const system = document.getElementById('system');
+  const sysSlot = document.getElementById('slot-sys');
   const sysBody = document.getElementById('sys-body');
   const sysOpenBtn = document.getElementById('sys-open');
   const sysSun = document.getElementById('sys-sun');
@@ -669,14 +668,17 @@
   const SYS = 560; // the system's full-size box, matches --sys in style.css
   let sysOpen = false;
   function placeSystem() {
-    const closed = hole.offsetWidth / SYS; // same footprint as the black hole
+    const closed = sysSlot.offsetWidth / SYS; // fills its slot
     const open = Math.min(1, (Math.min(innerWidth, innerHeight) * 0.84) / SYS);
+    // The slot is never transformed, so its corner is where the system's box (scaled from 0 0) starts.
+    const r = sysSlot.getBoundingClientRect();
     system.style.setProperty('--closed', closed.toFixed(4));
     system.style.setProperty('--open', open.toFixed(4));
-    system.style.setProperty('--tx', `${((innerWidth - SYS * open) / 2 - system.offsetLeft).toFixed(1)}px`);
-    system.style.setProperty('--ty', `${((innerHeight - SYS * open) / 2 - system.offsetTop - 12).toFixed(1)}px`);
+    system.style.setProperty('--tx', `${((innerWidth - SYS * open) / 2 - r.left).toFixed(1)}px`);
+    system.style.setProperty('--ty', `${((innerHeight - SYS * open) / 2 - r.top - 12).toFixed(1)}px`);
   }
   function setSystem(open) {
+    if (open) placeSystem(); // aim from wherever the slot is now (the page may have scrolled)
     sysOpen = open;
     system.classList.toggle('open', open);
     sysScrim.classList.toggle('open', open);
@@ -686,6 +688,7 @@
     else sysOpenBtn.focus({ preventScroll: true });
   }
   sysOpenBtn.addEventListener('click', () => setSystem(true));
+  sysSlot.querySelector('.dest').addEventListener('click', () => setSystem(true));
   sysSun.addEventListener('click', () => setSystem(false));
   sysScrim.addEventListener('click', () => setSystem(false));
   // Planets without a destination yet do nothing; give one an href in index.html and it becomes a link.
@@ -693,6 +696,33 @@
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && sysOpen) setSystem(false); });
   addEventListener('resize', placeSystem);
   placeSystem();
+
+  // ---------- star-chart lines joining the sky-map destinations ----------
+  const field = document.getElementById('field');
+  const chart = document.getElementById('constellation');
+  const chartSlots = ['slot-sys', 'slot-bh', 'slot-sat'].map((id) => document.getElementById(id));
+  function drawChart() {
+    const f = field.getBoundingClientRect();
+    const pts = chartSlots.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left - f.left + r.width / 2, y: r.top - f.top + r.height / 2, gap: r.width * 0.62 + 10 };
+    });
+    chart.replaceChildren();
+    pts.forEach((a, i) => {
+      const b = pts[(i + 1) % pts.length];
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+      if (d < a.gap + b.gap + 20) return;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', (a.x + (dx / d) * a.gap).toFixed(1));
+      line.setAttribute('y1', (a.y + (dy / d) * a.gap).toFixed(1));
+      line.setAttribute('x2', (b.x - (dx / d) * b.gap).toFixed(1));
+      line.setAttribute('y2', (b.y - (dy / d) * b.gap).toFixed(1));
+      chart.append(line);
+    });
+  }
+  addEventListener('resize', drawChart);
+  drawChart();
+  fitCards();
 
   layout();
   requestAnimationFrame(frame);

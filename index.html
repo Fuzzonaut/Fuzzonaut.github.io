@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://fuzzonaut.me/">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%2305060b'/%3E%3Ccircle cx='5' cy='5' r='1.6' fill='%23ffae5c'/%3E%3Ccircle cx='11' cy='5' r='1.6' fill='%23ff7aa8'/%3E%3Ccircle cx='5' cy='11' r='1.6' fill='%23ff7aa8'/%3E%3Ccircle cx='11' cy='11' r='1.6' fill='%23a98bff'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
   <script>
     // Galaxy intro: once per session, never with reduced motion. Set before first paint so the page doesn't flash.
     try {
@@ -20,81 +20,106 @@
       }
     } catch (e) {}
   </script>
-  <script src="main.js?v=10" defer></script>
+  <script src="main.js?v=11" defer></script>
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
 
   <div id="astronaut" aria-hidden="true"></div>
 
-  <!-- A pocket solar system: tiny in the top-left corner, flies to the centre when opened.
-       Each planet is a doorway to another site; give it an href (and a name) when that site exists. -->
   <div class="sys-scrim" id="sys-scrim"></div>
-  <div class="system" id="system">
-    <div class="sys-rings" aria-hidden="true">
-      <span style="--r:118px"></span><span style="--r:166px"></span><span style="--r:216px"></span><span style="--r:266px"></span>
-    </div>
-    <div class="sys-body" id="sys-body" inert>
-      <div class="sys-orbit" style="--r:118px;--period:22s;--start:30deg">
-        <a class="sys-planet" href="https://x.com/fuzzonaut" target="_blank" rel="me noopener" aria-label="X: @fuzzonaut (opens in a new tab)" style="--size:34px;--c1:#ffe2c2;--c2:#ff7aa8;--c3:#8a3b66"><span class="sys-label">x</span></a>
-      </div>
-      <div class="sys-orbit" style="--r:166px;--period:34s;--start:160deg">
-        <a class="sys-planet" href="https://github.com/Fuzzonaut" target="_blank" rel="me noopener" aria-label="GitHub: Fuzzonaut (opens in a new tab)" style="--size:46px;--c1:#e2d8ff;--c2:#a98bff;--c3:#3f2f7a"><span class="sys-label">github</span></a>
-      </div>
-      <div class="sys-orbit" style="--r:216px;--period:48s;--start:250deg">
-        <a class="sys-planet" href="https://www.linkedin.com/in/b%C3%BCr%C3%A7ehan-akta%C5%9F/" target="_blank" rel="me noopener" aria-label="LinkedIn (opens in a new tab)" style="--size:40px;--c1:#d6fff6;--c2:#5fd1bf;--c3:#1d5a5e"><span class="sys-label">linkedin</span></a>
-      </div>
-      <div class="sys-orbit" style="--r:266px;--period:66s;--start:80deg">
-        <a class="sys-planet" href="https://huggingface.co/fuzzonaut" target="_blank" rel="me noopener" aria-label="Hugging Face: fuzzonaut (opens in a new tab)" style="--size:30px;--c1:#fff3cf;--c2:#ffc65c;--c3:#8a5a1d"><span class="sys-label">hugging face</span></a>
-      </div>
-      <button class="sys-sun" id="sys-sun" type="button" aria-label="Close the solar system"></button>
-      <p class="sys-hint">every planet is somewhere to find me. tap the sun to fly back.</p>
-    </div>
-    <button class="sys-open" id="sys-open" type="button" aria-label="Open the solar system" aria-expanded="false"></button>
-  </div>
 
-  <button class="blackhole" id="blackhole" type="button" aria-label="Black hole" aria-expanded="false" aria-controls="portal">
-    <span class="bh-disk"></span>
-    <span class="bh-lens"></span>
-    <span class="bh-core"></span>
-  </button>
-  <button class="orbit" id="orbit" type="button" aria-label="A satellite in orbit" aria-expanded="false" aria-controls="signal">
-    <span class="sat-wave"></span>
-    <span class="sat-wave"></span>
-    <span class="sat-wave"></span>
-    <span class="sat" id="sat"></span>
-  </button>
-  <aside class="card portal signal" id="signal" inert>
-    <p class="label reveal" style="--i:0">signal intercepted</p>
-    <p class="reveal" style="--i:1">first object to reach a stable orbit: a turkish ai glossary. 171 terms gathered around their centre words like k-means clusters. grab a pin, pull it, let it snap back.</p>
-    <a class="portal-link reveal" style="--i:2" href="kavram-yorungesi/">kavram yörüngesi →</a>
-  </aside>
-  <aside class="card portal" id="portal" inert>
-    <p class="label reveal" style="--i:0">event horizon</p>
-    <p class="reveal" style="--i:1">nothing past this point yet. for now, enjoy</p>
-    <a class="portal-link reveal" style="--i:2" href="https://fuzzonaut.itch.io" target="_blank" rel="noopener">fuzzonaut.itch.io ↗</a>
-  </aside>
-
-  <main>
-    <section class="hero">
+  <div class="page">
+    <header class="name">
       <h1 class="sr-only">Fuzzonaut</h1>
-      <div class="hero-inner">
-        <div id="wip" aria-hidden="true">
-          <noscript><p class="wip-fallback">FUZZONAUT</p></noscript>
-        </div>
-        <div class="intro-text">
-          <p>
-            Hello there! My name is Fuzzonaut. I'm a humble internet traveller and this place will be my little
-            playground. I make games, little projects and write silly little blogs similar to this intro.
-          </p>
-          <p>
-            This place was abandoned for a year and now I've decided to rebuild it and hopefully not let it rot
-            again. Enjoy the silly little astronaut for now. Hopefully I will come up with more fun stuff.
-          </p>
-          <p class="signoff">the rest of the site is still in orbit. one satellite already made it, bottom left. check back soon.</p>
-        </div>
+      <div id="wip" aria-hidden="true">
+        <noscript><p class="wip-fallback">FUZZONAUT</p></noscript>
       </div>
-    </section>
-  </main>
+    </header>
+
+    <main class="intro-text">
+      <p>
+        Hello there! My name is Fuzzonaut. I'm a humble internet traveller and this place will be my little
+        playground. I make games, little projects and write silly little blogs similar to this intro.
+      </p>
+      <p>
+        This place was abandoned for a year and now I've decided to rebuild it and hopefully not let it rot
+        again. Enjoy the silly little astronaut for now. Hopefully I will come up with more fun stuff.
+      </p>
+      <p class="signoff">the rest of the site is still in orbit. everything floating in the sky map is a door: hover or tap one to visit.</p>
+    </main>
+
+    <!-- The sky map: the site's menu. Each slot is one destination, placed by --x/--y (its centre, as a share of the map). -->
+    <nav class="field" id="field" aria-label="Where to go">
+      <p class="field-head"><span class="label">sky map</span> <span class="field-hint">everything floating is a link</span></p>
+      <svg class="constellation" id="constellation" aria-hidden="true"></svg>
+
+      <!-- A pocket solar system. Each planet is a doorway to another profile; it flies to the centre when opened. -->
+      <div class="slot slot-sys" id="slot-sys">
+        <span class="ping" aria-hidden="true"></span>
+        <span class="reticle" aria-hidden="true"></span>
+        <div class="system" id="system">
+          <div class="sys-rings" aria-hidden="true">
+            <span style="--r:118px"></span><span style="--r:166px"></span><span style="--r:216px"></span><span style="--r:266px"></span>
+          </div>
+          <div class="sys-body" id="sys-body" inert>
+            <div class="sys-orbit" style="--r:118px;--period:22s;--start:30deg">
+              <a class="sys-planet" href="https://x.com/fuzzonaut" target="_blank" rel="me noopener" aria-label="X: @fuzzonaut (opens in a new tab)" style="--size:34px;--c1:#ffe2c2;--c2:#ff7aa8;--c3:#8a3b66"><span class="sys-label">x</span></a>
+            </div>
+            <div class="sys-orbit" style="--r:166px;--period:34s;--start:160deg">
+              <a class="sys-planet" href="https://github.com/Fuzzonaut" target="_blank" rel="me noopener" aria-label="GitHub: Fuzzonaut (opens in a new tab)" style="--size:46px;--c1:#e2d8ff;--c2:#a98bff;--c3:#3f2f7a"><span class="sys-label">github</span></a>
+            </div>
+            <div class="sys-orbit" style="--r:216px;--period:48s;--start:250deg">
+              <a class="sys-planet" href="https://www.linkedin.com/in/b%C3%BCr%C3%A7ehan-akta%C5%9F/" target="_blank" rel="me noopener" aria-label="LinkedIn (opens in a new tab)" style="--size:40px;--c1:#d6fff6;--c2:#5fd1bf;--c3:#1d5a5e"><span class="sys-label">linkedin</span></a>
+            </div>
+            <div class="sys-orbit" style="--r:266px;--period:66s;--start:80deg">
+              <a class="sys-planet" href="https://huggingface.co/fuzzonaut" target="_blank" rel="me noopener" aria-label="Hugging Face: fuzzonaut (opens in a new tab)" style="--size:30px;--c1:#fff3cf;--c2:#ffc65c;--c3:#8a5a1d"><span class="sys-label">hugging face</span></a>
+            </div>
+            <button class="sys-sun" id="sys-sun" type="button" aria-label="Close the solar system"></button>
+            <p class="sys-hint">every planet is somewhere to find me. tap the sun to fly back.</p>
+          </div>
+          <button class="sys-open" id="sys-open" type="button" aria-label="Socials: open the solar system of profiles" aria-expanded="false"></button>
+        </div>
+        <span class="dest" aria-hidden="true"><span class="dest-name">socials <i>→</i></span><span class="dest-sub">x · github · linkedin · hf</span></span>
+      </div>
+
+      <div class="slot slot-bh" id="slot-bh">
+        <span class="ping" aria-hidden="true"></span>
+        <span class="reticle" aria-hidden="true"></span>
+        <div class="bob">
+          <button class="blackhole" id="blackhole" type="button" aria-label="Games: the black hole" aria-expanded="false" aria-controls="portal">
+            <span class="bh-disk"></span>
+            <span class="bh-lens"></span>
+            <span class="bh-core"></span>
+          </button>
+        </div>
+        <span class="dest" aria-hidden="true"><span class="dest-name">games <i>→</i></span><span class="dest-sub">through the black hole</span></span>
+        <aside class="card portal" id="portal" inert>
+          <p class="label reveal" style="--i:0">event horizon</p>
+          <p class="reveal" style="--i:1">nothing past this point yet. for now, enjoy</p>
+          <a class="portal-link reveal" style="--i:2" href="https://fuzzonaut.itch.io" target="_blank" rel="noopener">fuzzonaut.itch.io ↗</a>
+        </aside>
+      </div>
+
+      <div class="slot slot-sat" id="slot-sat">
+        <span class="ping" aria-hidden="true"></span>
+        <span class="reticle" aria-hidden="true"></span>
+        <div class="bob">
+          <button class="orbit" id="orbit" type="button" aria-label="Kavram Yörüngesi: a satellite in orbit" aria-expanded="false" aria-controls="signal">
+            <span class="sat-wave"></span>
+            <span class="sat-wave"></span>
+            <span class="sat-wave"></span>
+            <span class="sat" id="sat"></span>
+          </button>
+        </div>
+        <span class="dest" aria-hidden="true"><span class="dest-name">kavram yörüngesi <i>→</i></span><span class="dest-sub">turkish ai glossary</span></span>
+        <aside class="card portal signal" id="signal" inert>
+          <p class="label reveal" style="--i:0">signal intercepted</p>
+          <p class="reveal" style="--i:1">first object to reach a stable orbit: a turkish ai glossary. 171 terms gathered around their centre words like k-means clusters. grab a pin, pull it, let it snap back.</p>
+          <a class="portal-link reveal" style="--i:2" href="kavram-yorungesi/">kavram yörüngesi →</a>
+        </aside>
+      </div>
+    </nav>
+  </div>
 </body>
 </html>

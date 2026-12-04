@@ -56,37 +56,36 @@ body::before {
 }
 #astronaut canvas { display: block; image-rendering: pixelated; }
 
-main { position: relative; z-index: 1; }
+/* ---------- page: name + intro on one side, the sky map (the menu) on the other ---------- */
 
-/* ---------- hero ---------- */
-
-.hero {
+.page {
   position: relative;
   min-height: 100vh;
   min-height: 100svh;
   display: grid;
-  place-items: center;
-  padding: 2rem 1rem 6rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  grid-template-areas: ". field" "name field" "intro field" ". field";
+  column-gap: clamp(1rem, 3vw, 3rem);
+  padding: 0 clamp(1rem, 3vw, 2.5rem) 0 clamp(1.5rem, 6vw, 6rem);
 }
 
-.hero-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(1.5rem, 4vh, 2.75rem);
-  width: 100%;
-}
+.name { grid-area: name; position: relative; z-index: 1; }
 
 #wip {
-  width: min(84vw, 920px);
+  width: min(100%, 680px);
   aspect-ratio: 32 / 9;
 }
 
 /* Plain introduction under the beaded name: no card, just text on the sky. */
 .intro-text {
-  width: min(84vw, 40rem);
+  grid-area: intro;
+  position: relative;
+  z-index: 1;
+  width: min(100%, 36rem);
+  margin-top: clamp(1.25rem, 3.5vh, 2.25rem);
   color: #cfc9bf;
-  font-size: clamp(.9rem, 1.6vw, 1rem);
+  font-size: clamp(.88rem, 1.2vw, .97rem);
   line-height: 1.85;
 }
 .intro-text p + p { margin-top: 1.1rem; }
@@ -95,6 +94,136 @@ main { position: relative; z-index: 1; }
   color: var(--muted);
   font-size: .82rem;
 }
+
+/* ---------- sky map: the site's menu. Every object floating here is a link. ---------- */
+
+.field {
+  grid-area: field;
+  position: relative;
+  min-height: 100vh;
+  min-height: max(100svh, 36rem);
+}
+
+.field-head {
+  position: absolute;
+  left: 8%;
+  top: clamp(1.5rem, 7vh, 4rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .4rem 1rem;
+}
+.field-hint { color: var(--muted); font-size: .72rem; letter-spacing: .08em; }
+
+/* Faint star-chart lines between the destinations; main.js draws them between the slot centres. */
+.constellation {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.constellation line {
+  stroke: rgba(236, 230, 220, .16);
+  stroke-width: 1;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+
+/* One destination: its object, a radar ping, a lock-on reticle (on hover/focus) and a label.
+   Positioned by its centre (--x, --y) and never transformed, so the solar system inside can still fly out. */
+.slot {
+  --size: 110px;
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--x) - var(--size) / 2);
+  top: calc(var(--y) - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+}
+/* A z-index on a slot would trap what's inside it in that layer: the solar system must rise above the
+   page's scrim when it opens, and an open card must cover the neighbouring objects. */
+.slot:has(.card.open) { z-index: 4; }
+.slot-sys { z-index: auto; }
+.slot-sys { --x: 30%; --y: 31%; --size: 168px; }
+.slot-bh  { --x: 74%; --y: 47%; --size: 104px; }
+.slot-sat { --x: 36%; --y: 76%; --size: 112px; }
+
+/* The object itself bobs gently; labels and cards stay put so they are easy to read and hit. */
+.bob { position: absolute; inset: 0; animation: drift 7s ease-in-out infinite; }
+.slot-sat .bob { animation-duration: 9s; animation-delay: -4s; }
+@keyframes drift {
+  0%, 100% { translate: 0 -6px; }
+  50% { translate: 0 6px; }
+}
+
+.ping {
+  position: absolute;
+  inset: -4%;
+  border: 1px solid rgba(255, 174, 92, .5);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: ping 4.2s ease-out infinite;
+  animation-delay: var(--d, 0s);
+}
+.slot-bh .ping { --d: 1.4s; }
+.slot-sat .ping { --d: 2.8s; }
+@keyframes ping {
+  0% { transform: scale(.75); opacity: 0; }
+  15% { opacity: .75; }
+  70%, 100% { transform: scale(1.4); opacity: 0; }
+}
+
+.reticle {
+  --c: var(--amber);
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 14px 2px,
+    linear-gradient(var(--c), var(--c)) top left / 2px 14px,
+    linear-gradient(var(--c), var(--c)) top right / 14px 2px,
+    linear-gradient(var(--c), var(--c)) top right / 2px 14px,
+    linear-gradient(var(--c), var(--c)) bottom left / 14px 2px,
+    linear-gradient(var(--c), var(--c)) bottom left / 2px 14px,
+    linear-gradient(var(--c), var(--c)) bottom right / 14px 2px,
+    linear-gradient(var(--c), var(--c)) bottom right / 2px 14px;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: scale(1.3);
+  transition: opacity .25s ease, transform .4s cubic-bezier(.2, .8, .2, 1);
+}
+.slot:is(:hover, :focus-within) .reticle { opacity: .9; transform: none; }
+
+.dest {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + .9rem);
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .15rem;
+  width: max-content;
+  max-width: 15rem;
+  line-height: 1.4;
+  text-align: center;
+  cursor: pointer;
+}
+.dest-name {
+  padding-bottom: .1rem;
+  border-bottom: 1px dashed rgba(255, 174, 92, .5);
+  color: var(--fg);
+  font-size: .8rem;
+  letter-spacing: .16em;
+  transition: color .2s, border-color .2s;
+}
+.dest-name i { display: inline-block; color: var(--amber); font-style: normal; transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.dest-sub { color: var(--muted); font-size: .68rem; letter-spacing: .06em; }
+.slot:is(:hover, :focus-within) .dest-name { color: var(--amber); border-bottom-color: var(--amber); }
+.slot:is(:hover, :focus-within) .dest-name i { transform: translateX(4px); }
 
 .wip-fallback {
   font-size: clamp(2rem, 9vw, 6rem);
@@ -166,19 +295,12 @@ main { position: relative; z-index: 1; }
 }
 
 
-/* ---------- black hole (top-right corner) ---------- */
-:root {
-  --bh-size: 84px;
-  --bh-inset: clamp(14px, 3vw, 34px);
-}
-
+/* ---------- black hole: games ---------- */
 .blackhole {
-  position: fixed;
-  top: var(--bh-inset);
-  right: var(--bh-inset);
-  z-index: 3;
-  width: var(--bh-size);
-  height: var(--bh-size);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -186,7 +308,7 @@ main { position: relative; z-index: 1; }
   cursor: pointer;
   transition: transform .5s cubic-bezier(.2, .8, .2, 1);
 }
-.blackhole:hover, .blackhole[aria-expanded="true"] { transform: scale(1.15); }
+.slot-bh:hover .blackhole, .blackhole[aria-expanded="true"] { transform: scale(1.12); }
 .blackhole:focus-visible { outline: 1px dashed var(--amber); outline-offset: 10px; }
 .blackhole span { position: absolute; border-radius: 50%; pointer-events: none; }
 
@@ -205,7 +327,7 @@ main { position: relative; z-index: 1; }
   filter: blur(1.5px);
   animation: spin 4s linear infinite;
 }
-.blackhole:hover .bh-disk::before,
+.slot-bh:hover .bh-disk::before,
 .blackhole[aria-expanded="true"] .bh-disk::before { animation-duration: 1.2s; }
 
 /* photon ring + lensed glow around the horizon */
@@ -221,12 +343,14 @@ main { position: relative; z-index: 1; }
 }
 @keyframes spin { to { transform: rotate(1turn); } }
 
+/* Cards open next to their object; main.js nudges them (--shift) so they never leave the screen. */
 .portal {
-  position: fixed;
-  z-index: 3;
-  top: calc(var(--bh-inset) + var(--bh-size) + 1.25rem);
-  right: var(--bh-inset);
-  width: min(21rem, calc(100vw - 28px));
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: calc(100% + 4.6rem);
+  translate: calc(-50% + var(--shift, 0px)) 0;
+  width: min(20rem, calc(100vw - 32px));
   padding: 1.5rem 1.6rem 1.6rem;
   transition-duration: .6s;
 }
@@ -244,19 +368,19 @@ main { position: relative; z-index: 1; }
 }
 .portal-link:hover, .portal-link:focus-visible { color: var(--amber); border-color: var(--amber); }
 
-/* ---------- pocket solar system (top-left corner) ----------
-   Built at full size (560px) and scaled down into the corner, so it stays crisp when it flies to the centre.
-   main.js sets --closed, --open, --tx and --ty from the viewport. */
+/* ---------- pocket solar system: socials ----------
+   Built at full size (560px) and scaled down into its slot, so it stays crisp when it flies to the centre.
+   main.js sets --closed, --open, --tx and --ty from the slot and the viewport. */
 .system {
   --sys: 560px;
-  position: fixed;
-  left: var(--bh-inset);
-  top: var(--bh-inset);
+  position: absolute;
+  left: 0;
+  top: 0;
   z-index: 3;
   width: var(--sys);
   height: var(--sys);
   transform-origin: 0 0;
-  transform: scale(var(--closed, .15));
+  transform: scale(var(--closed, .3));
   transition: transform .9s cubic-bezier(.7, 0, .2, 1);
   pointer-events: none;
 }
@@ -264,7 +388,10 @@ main { position: relative; z-index: 1; }
   z-index: 6;
   transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--open, 1));
 }
-.system:not(.open):hover { transform: scale(calc(var(--closed, .15) * 1.12)); }
+/* grow around the centre even though the system scales from its top-left corner */
+.slot-sys:hover .system:not(.open) {
+  transform: translate(calc(var(--sys) * var(--closed, .3) * -.04), calc(var(--sys) * var(--closed, .3) * -.04)) scale(calc(var(--closed, .3) * 1.08));
+}
 
 .sys-open {
   position: absolute;
@@ -275,7 +402,7 @@ main { position: relative; z-index: 1; }
   cursor: pointer;
   pointer-events: auto;
 }
-.sys-open:focus-visible { outline: 7px dashed var(--amber); outline-offset: 40px; }
+.sys-open:focus-visible { outline: none; }
 .system.open .sys-open { display: none; }
 
 .sys-rings span {
@@ -284,7 +411,7 @@ main { position: relative; z-index: 1; }
   top: calc(50% - var(--r));
   width: calc(var(--r) * 2);
   height: calc(var(--r) * 2);
-  border: 6px solid rgba(236, 230, 220, .13);
+  border: 4px solid rgba(236, 230, 220, .16);
   border-radius: 50%;
   transition: border-width .9s cubic-bezier(.7, 0, .2, 1), border-color .9s;
 }
@@ -390,16 +517,12 @@ main { position: relative; z-index: 1; }
 }
 .sys-scrim.open { opacity: 1; visibility: visible; transition: opacity .6s ease; }
 
-/* ---------- something in orbit (bottom-left corner) ---------- */
-:root { --orb-size: 84px; }
-
+/* ---------- satellite: kavram yörüngesi ---------- */
 .orbit {
-  position: fixed;
-  left: var(--bh-inset);
-  bottom: var(--bh-inset);
-  z-index: 3;
-  width: var(--orb-size);
-  height: var(--orb-size);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -407,7 +530,7 @@ main { position: relative; z-index: 1; }
   cursor: pointer;
   transition: transform .5s cubic-bezier(.2, .8, .2, 1);
 }
-.orbit:hover, .orbit[aria-expanded="true"] { transform: scale(1.12); }
+.slot-sat:hover .orbit, .orbit[aria-expanded="true"] { transform: scale(1.1); }
 .orbit:focus-visible { outline: 1px dashed var(--amber); outline-offset: 10px; }
 .orbit span { position: absolute; pointer-events: none; }
 
@@ -447,13 +570,11 @@ main { position: relative; z-index: 1; }
   15% { opacity: 1; }
   100% { transform: translateY(-8px) scale(1.25); opacity: 0; }
 }
-.orbit:hover .sat-wave, .orbit[aria-expanded="true"] .sat-wave { animation-duration: 1.2s; }
+.slot-sat:hover .sat-wave, .orbit[aria-expanded="true"] .sat-wave { animation-duration: 1.2s; }
 
 .signal {
   top: auto;
-  right: auto;
-  left: var(--bh-inset);
-  bottom: calc(var(--bh-inset) + var(--orb-size) + 1.25rem);
+  bottom: calc(100% + 1.4rem);
 }
 
 .sr-only {
@@ -466,18 +587,31 @@ main { position: relative; z-index: 1; }
 }
 
 /* ---------- galaxy intro: the page's furniture waits until the camera arrives ---------- */
-html.intro :is(.intro-text, .blackhole, .orbit, .system, #astronaut) { opacity: 0; pointer-events: none; }
+html.intro :is(.intro-text, .field, #astronaut) { opacity: 0; pointer-events: none; }
 html.intro body::before { opacity: 0; }
 body::before { transition: opacity 1.2s ease; }
-html.intro-done :is(.intro-text, .blackhole, .orbit, .system, #astronaut) { animation: intro-in .9s ease backwards; }
-html.intro-done :is(.blackhole, .orbit, .system) { animation-delay: .35s; }
+html.intro-done :is(.intro-text, .field, #astronaut) { animation: intro-in .9s ease backwards; }
+html.intro-done .field { animation-delay: .35s; }
 @keyframes intro-in { from { opacity: 0; } }
 
+@media (max-width: 860px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "name" "field" "intro";
+    padding: clamp(2.5rem, 8vh, 4.5rem) 1rem 4rem;
+  }
+  #wip { width: 100%; margin: 0 auto; }
+  .field { min-height: 0; height: 38rem; margin-top: 1rem; }
+  .field-head { left: 0; top: 0; }
+  .slot-sys { --x: 31%; --y: 25%; --size: 132px; }
+  .slot-bh  { --x: 72%; --y: 52%; --size: 84px; }
+  .slot-sat { --x: 33%; --y: 79%; --size: 92px; }
+  .intro-text { margin: 1rem auto 0; font-size: .92rem; }
+}
 @media (max-width: 600px) {
-  #wip { width: 92vw; }
   #astronaut { --px: 2px; }
   .sat { --sat-px: 3px; }
-  :root { --bh-size: 64px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -494,8 +628,11 @@ html.intro-done :is(.blackhole, .orbit, .system) { animation-delay: .35s; }
   .sys-orbit { transform: rotate(var(--start)); }
   .sys-planet { transform: translate(-50%, -50%) rotate(calc(var(--start) * -1)); }
   .reveal { opacity: 1; transform: none; transition: none; }
+  .bob { animation: none; }
+  .ping { animation: none; opacity: .3; }
 }
 
-/* While the pocket solar system is open, the page text steps back so the planets read cleanly. */
-main { transition: opacity .6s ease; }
-body:has(.system.open) main { opacity: .06; }
+/* While the pocket solar system is open, everything else steps back so the planets read cleanly. */
+:is(.name, .intro-text, .field-head, .constellation, .slot-bh, .slot-sat, .slot-sys > :not(.system)) { transition: opacity .6s ease; }
+body:has(.system.open) :is(.name, .intro-text, .field-head, .constellation, .slot-bh, .slot-sat, .slot-sys > :not(.system)) { opacity: .06; }
+html:has(.system.open) { overflow: hidden; }
