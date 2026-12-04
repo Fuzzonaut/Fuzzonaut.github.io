@@ -568,6 +568,7 @@
       drawDots(t - introEnd, f);
     }
     moveAstronaut(t, f);
+    flyMenu(f);
     requestAnimationFrame(frame);
   }
 
@@ -601,6 +602,9 @@
   }
   // Slide a card sideways so it stays fully on screen.
   function fitCard(card) {
+    // Open below the object, or above it when the object is low on the screen.
+    const slotBox = card.parentElement.getBoundingClientRect();
+    card.classList.toggle('up', slotBox.top + slotBox.height / 2 > innerHeight * 0.55);
     card.style.setProperty('--shift', '0px');
     const r = card.getBoundingClientRect();
     const m = 12;
@@ -697,31 +701,117 @@
   addEventListener('resize', placeSystem);
   placeSystem();
 
-  // ---------- star-chart lines joining the sky-map destinations ----------
+  // ---------- the sky map's three destinations fly a three-body orbit ----------
+  // Three equal masses chasing each other round a figure-eight, with nothing at the centre (Chenciner &
+  // Montgomery's choreography). One period is integrated with Newtonian gravity at load time, so the speeding
+  // up through the crossing and the slowing down at the far ends are real orbital mechanics; the three bodies
+  // are the same path a third of a period apart. Time slows as the pointer nears a body and stops on hover,
+  // focus, or while a card or the solar system is open, so they stay easy to click.
+  const ORBIT = (() => {
+    const T = 6.32591398, N = 1200, SUB = 20, dt = T / (N * SUB);
+    let p = [[0.97000436, -0.24308753], [-0.97000436, 0.24308753], [0, 0]];
+    const v3 = [-0.93240737, -0.86473146];
+    let v = [[-v3[0] / 2, -v3[1] / 2], [-v3[0] / 2, -v3[1] / 2], [v3[0], v3[1]]];
+    const accel = (q) => q.map((a, i) => {
+      let ax = 0, ay = 0;
+      q.forEach((b, j) => {
+        if (i === j) return;
+        const dx = b[0] - a[0], dy = b[1] - a[1], r3 = Math.hypot(dx, dy) ** 3;
+        ax += dx / r3;
+        ay += dy / r3;
+      });
+      return [ax, ay];
+    });
+    const path = [];
+    let a = accel(p);
+    for (let n = 0; n < N * SUB; n++) { // velocity Verlet: closes the loop to ~1e-7
+      if (n % SUB === 0) path.push([p[0][0], p[0][1]]);
+      v = v.map((w, k) => [w[0] + (a[k][0] * dt) / 2, w[1] + (a[k][1] * dt) / 2]);
+      p = p.map((w, k) => [w[0] + v[k][0] * dt, w[1] + v[k][1] * dt]);
+      a = accel(p);
+      v = v.map((w, k) => [w[0] + (a[k][0] * dt) / 2, w[1] + (a[k][1] * dt) / 2]);
+    }
+    return path;
+  })();
+  const ORBIT_SECONDS = 80;  // one lap of the eight
+  const STRETCH = 1.5;       // fatten the eight a little so the bodies keep their distance on screen
   const field = document.getElementById('field');
   const chart = document.getElementById('constellation');
-  const chartSlots = ['slot-sys', 'slot-bh', 'slot-sat'].map((id) => document.getElementById(id));
-  function drawChart() {
-    const f = field.getBoundingClientRect();
-    const pts = chartSlots.map((el) => {
-      const r = el.getBoundingClientRect();
-      return { x: r.left - f.left + r.width / 2, y: r.top - f.top + r.height / 2, gap: r.width * 0.62 + 10 };
-    });
-    chart.replaceChildren();
-    pts.forEach((a, i) => {
-      const b = pts[(i + 1) % pts.length];
-      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
-      if (d < a.gap + b.gap + 20) return;
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', (a.x + (dx / d) * a.gap).toFixed(1));
-      line.setAttribute('y1', (a.y + (dy / d) * a.gap).toFixed(1));
-      line.setAttribute('x2', (b.x - (dx / d) * b.gap).toFixed(1));
-      line.setAttribute('y2', (b.y - (dy / d) * b.gap).toFixed(1));
-      chart.append(line);
+  const bodies = ['slot-sys', 'slot-bh', 'slot-sat'].map((id) => ({ el: document.getElementById(id), size: 0 }));
+  let phase = 0.06;          // where the bodies start: spread out, nobody at the crossing
+  let timeScale = reduceMotion ? 0 : 1;
+  let fit = null;            // maps orbit units to px inside the field
+
+  const orbitAt = (ph) => {
+    const x = (((ph % 1) + 1) % 1) * ORBIT.length;
+    const k = Math.floor(x), u = x - k;
+    const a = ORBIT[k], b = ORBIT[(k + 1) % ORBIT.length];
+    return [a[0] + (b[0] - a[0]) * u, (a[1] + (b[1] - a[1]) * u) * STRETCH];
+  };
+  const toField = ([x, y]) => [fit.cx + (x * fit.c - y * fit.s) * fit.k, fit.cy + (x * fit.s + y * fit.c) * fit.k];
+
+  // Turn the eight to whatever angle lets it fill the map best, leaving room for the objects and their labels.
+  function fitOrbit() {
+    const W = field.clientWidth, H = field.clientHeight;
+    for (const b of bodies) b.size = b.el.offsetWidth;
+    const big = Math.max(...bodies.map((b) => b.size));
+    const head = field.querySelector('.field-head');
+    const top = head.offsetTop + head.offsetHeight + big / 2 + 16;
+    const box = { l: big / 2 + 40, r: W - big / 2 - 40, t: top, b: H - big / 2 - 56 };
+    let best = null;
+    for (let deg = 0; deg < 180; deg += 3) {
+      const c = Math.cos((deg * Math.PI) / 180), s = Math.sin((deg * Math.PI) / 180);
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (let i = 0; i < ORBIT.length; i += 10) {
+        const [x, y] = orbitAt(i / ORBIT.length);
+        const rx = x * c - y * s, ry = x * s + y * c;
+        x0 = Math.min(x0, rx); x1 = Math.max(x1, rx); y0 = Math.min(y0, ry); y1 = Math.max(y1, ry);
+      }
+      const k = Math.min((box.r - box.l) / (x1 - x0), (box.b - box.t) / (y1 - y0));
+      if (!best || k > best.k * 1.03) {
+        best = { k, c, s, cx: (box.l + box.r) / 2 - ((x0 + x1) / 2) * k, cy: (box.t + box.b) / 2 - ((y0 + y1) / 2) * k };
+      }
+    }
+    fit = best;
+    // the path itself, drawn faintly like a star chart
+    const pts = [];
+    for (let i = 0; i <= ORBIT.length; i += 6) pts.push(toField(orbitAt(i / ORBIT.length)).map((n) => n.toFixed(1)).join(','));
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    line.setAttribute('points', pts.join(' '));
+    chart.replaceChildren(line);
+    placeBodies();
+  }
+
+  function placeBodies() {
+    bodies.forEach((b, i) => {
+      const [x, y] = toField(orbitAt(phase + i / 3));
+      b.el.style.left = `${(x - b.size / 2).toFixed(1)}px`;
+      b.el.style.top = `${(y - b.size / 2).toFixed(1)}px`;
     });
   }
-  addEventListener('resize', drawChart);
-  drawChart();
+
+  function flyMenu(f) {
+    if (!fit || reduceMotion) return;
+    // Hold still while anything is open, hovered or focused; otherwise slow down as the pointer closes in.
+    let target = 1;
+    const held = sysOpen || field.querySelector('.card.open, .slot:hover') || field.contains(document.activeElement);
+    if (held) target = 0;
+    else if (pointer) {
+      const fr = field.getBoundingClientRect();
+      for (const b of bodies) {
+        const r = b.el.getBoundingClientRect();
+        const gap = Math.hypot(pointer.x - (r.left + r.width / 2), pointer.y - (r.top + r.height / 2)) - b.size / 2;
+        target = Math.min(target, smooth(clamp01((gap - 10) / 220)));
+      }
+      if (pointer.y < fr.top - 40 || pointer.y > fr.bottom + 40) target = 1;
+    }
+    timeScale = held ? 0 : timeScale + (target - timeScale) * Math.min(1, 0.08 * f);
+    if (timeScale < 0.002) return;
+    phase += (timeScale * f) / (60 * ORBIT_SECONDS);
+    placeBodies();
+  }
+  addEventListener('resize', fitOrbit);
+  fitOrbit();
   fitCards();
 
   layout();

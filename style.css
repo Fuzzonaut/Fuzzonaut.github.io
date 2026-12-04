@@ -68,6 +68,7 @@ body::before {
   grid-template-areas: ". field" "name field" "intro field" ". field";
   column-gap: clamp(1rem, 3vw, 3rem);
   padding: 0 clamp(1rem, 3vw, 2.5rem) 0 clamp(1.5rem, 6vw, 6rem);
+  overflow-x: clip; /* closed cards ride along with their orbiting objects; never let them widen the page */
 }
 
 .name { grid-area: name; position: relative; z-index: 1; }
@@ -115,7 +116,7 @@ body::before {
 }
 .field-hint { color: var(--muted); font-size: .72rem; letter-spacing: .08em; }
 
-/* Faint star-chart lines between the destinations; main.js draws them between the slot centres. */
+/* The figure-eight the three destinations fly along; main.js draws it to fit the map. */
 .constellation {
   position: absolute;
   inset: 0;
@@ -124,15 +125,17 @@ body::before {
   overflow: visible;
   pointer-events: none;
 }
-.constellation line {
-  stroke: rgba(236, 230, 220, .16);
+.constellation polyline {
+  fill: none;
+  stroke: rgba(236, 230, 220, .14);
   stroke-width: 1;
   stroke-dasharray: 2 7;
   stroke-linecap: round;
 }
 
 /* One destination: its object, a radar ping, a lock-on reticle (on hover/focus) and a label.
-   Positioned by its centre (--x, --y) and never transformed, so the solar system inside can still fly out. */
+   main.js moves it along the orbit with left/top (--x/--y are only the no-script fallback). It is never
+   transformed, so the solar system inside can still fly out to the centre of the screen. */
 .slot {
   --size: 110px;
   position: absolute;
@@ -150,13 +153,7 @@ body::before {
 .slot-bh  { --x: 74%; --y: 47%; --size: 104px; }
 .slot-sat { --x: 36%; --y: 76%; --size: 112px; }
 
-/* The object itself bobs gently; labels and cards stay put so they are easy to read and hit. */
-.bob { position: absolute; inset: 0; animation: drift 7s ease-in-out infinite; }
-.slot-sat .bob { animation-duration: 9s; animation-delay: -4s; }
-@keyframes drift {
-  0%, 100% { translate: 0 -6px; }
-  50% { translate: 0 6px; }
-}
+.bob { position: absolute; inset: 0; }
 
 .ping {
   position: absolute;
@@ -572,7 +569,7 @@ body::before {
 }
 .slot-sat:hover .sat-wave, .orbit[aria-expanded="true"] .sat-wave { animation-duration: 1.2s; }
 
-.signal {
+.portal.up {
   top: auto;
   bottom: calc(100% + 1.4rem);
 }
@@ -602,9 +599,9 @@ html.intro-done .field { animation-delay: .35s; }
     padding: clamp(2.5rem, 8vh, 4.5rem) 1rem 4rem;
   }
   #wip { width: 100%; margin: 0 auto; }
-  .field { min-height: 0; height: 38rem; margin-top: 1rem; }
+  .field { min-height: 0; height: 40rem; margin-top: 1rem; }
   .field-head { left: 0; top: 0; }
-  .slot-sys { --x: 31%; --y: 25%; --size: 132px; }
+  .slot-sys { --x: 31%; --y: 25%; --size: 120px; }
   .slot-bh  { --x: 72%; --y: 52%; --size: 84px; }
   .slot-sat { --x: 33%; --y: 79%; --size: 92px; }
   .intro-text { margin: 1rem auto 0; font-size: .92rem; }
@@ -628,7 +625,6 @@ html.intro-done .field { animation-delay: .35s; }
   .sys-orbit { transform: rotate(var(--start)); }
   .sys-planet { transform: translate(-50%, -50%) rotate(calc(var(--start) * -1)); }
   .reveal { opacity: 1; transform: none; transition: none; }
-  .bob { animation: none; }
   .ping { animation: none; opacity: .3; }
 }
 
