@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://fuzzonaut.me/">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%2305060b'/%3E%3Ccircle cx='5' cy='5' r='1.6' fill='%23ffae5c'/%3E%3Ccircle cx='11' cy='5' r='1.6' fill='%23ff7aa8'/%3E%3Ccircle cx='5' cy='11' r='1.6' fill='%23ff7aa8'/%3E%3Ccircle cx='11' cy='11' r='1.6' fill='%23a98bff'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
   <script>
     // Galaxy intro: once per session, never with reduced motion. Set before first paint so the page doesn't flash.
     try {
@@ -20,7 +20,7 @@
       }
     } catch (e) {}
   </script>
-  <script src="main.js?v=12" defer></script>
+  <script src="main.js?v=13" defer></script>
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -37,7 +37,7 @@
       </div>
     </header>
 
-    <main class="intro-text">
+    <main class="intro-text" id="who">
       <p>
         Hello there! My name is Fuzzonaut. I'm a humble internet traveller and this place will be my little
         playground. I make games, little projects and write silly little blogs similar to this intro.
@@ -120,6 +120,12 @@
         </aside>
       </div>
     </nav>
+
+    <!-- Phones only: the intro sits below the sky map, so point down to it. -->
+    <a class="whoami" href="#who">
+      <span>who am i</span>
+      <svg width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="M1 1.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    </a>
   </div>
 </body>
 </html>
