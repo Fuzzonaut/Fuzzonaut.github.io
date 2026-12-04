@@ -743,8 +743,8 @@
   let fit = null;            // maps orbit units to px inside the field
 
   // The blog is a comet bound to the black hole: a Kepler ellipse (fast at periapsis, slow far out) lying in
-  // the plane of the accretion disk, so it is seen squashed and tilted the same way and slips behind the hole
-  // on the far side. Its tail always points away from the hole.
+  // the plane of the accretion disk, so it is seen squashed and tilted the same way. It is a destination like
+  // the others, so it always passes in front of the hole, never behind. Its tail points away from the hole.
   const comet = { el: document.getElementById('slot-blog'), size: 0, M: 2.2 };
   const COMET_SECONDS = 24, COMET_E = 0.32, DISK_TILT = (-18 * Math.PI) / 180, DISK_FLAT = 0.32;
   function cometOffset() {
@@ -753,11 +753,10 @@
     for (let i = 0; i < 6; i++) E -= (E - COMET_E * Math.sin(E) - comet.M) / (1 - COMET_E * Math.cos(E));
     const x = a * (Math.cos(E) - COMET_E);
     const y = a * Math.sqrt(1 - COMET_E * COMET_E) * Math.sin(E);
-    const sy = y * DISK_FLAT; // the far half of the orbit is the upper half of the squashed ellipse
+    const sy = y * DISK_FLAT;
     return {
       dx: x * Math.cos(DISK_TILT) - sy * Math.sin(DISK_TILT),
       dy: x * Math.sin(DISK_TILT) + sy * Math.cos(DISK_TILT),
-      behind: y < 0,
     };
   }
 
@@ -813,7 +812,6 @@
     comet.el.style.left = `${(hx + o.dx - comet.size / 2).toFixed(1)}px`;
     comet.el.style.top = `${(hy + o.dy - comet.size / 2).toFixed(1)}px`;
     comet.el.style.setProperty('--tail', `${((Math.atan2(o.dy, o.dx) * 180) / Math.PI).toFixed(1)}deg`);
-    comet.el.classList.toggle('behind', o.behind);
     comet.el.classList.toggle('left', o.dx < 0);
   }
 
