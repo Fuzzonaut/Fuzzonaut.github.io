@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://fuzzonaut.me/">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%2305060b'/%3E%3Ccircle cx='5' cy='5' r='1.6' fill='%23ffae5c'/%3E%3Ccircle cx='11' cy='5' r='1.6' fill='%23ff7aa8'/%3E%3Ccircle cx='5' cy='11' r='1.6' fill='%23ff7aa8'/%3E%3Ccircle cx='11' cy='11' r='1.6' fill='%23a98bff'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=16">
   <script>
     // Galaxy intro: once per session, never with reduced motion. Set before first paint so the page doesn't flash.
     try {
@@ -20,7 +20,7 @@
       }
     } catch (e) {}
   </script>
-  <script src="main.js?v=15" defer></script>
+  <script src="main.js?v=16" defer></script>
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -87,18 +87,13 @@
         <span class="ping" aria-hidden="true"></span>
         <span class="reticle" aria-hidden="true"></span>
         <div class="bob">
-          <button class="blackhole" id="blackhole" type="button" aria-label="Games: the black hole" aria-expanded="false" aria-controls="portal">
+          <a class="blackhole" id="blackhole" href="https://fuzzonaut.itch.io" target="_blank" rel="noopener" aria-label="Games: fuzzonaut.itch.io (opens in a new tab)">
             <span class="bh-disk"></span>
             <span class="bh-lens"></span>
             <span class="bh-core"></span>
-          </button>
+          </a>
         </div>
-        <span class="dest" aria-hidden="true"><span class="dest-name">games <i>→</i></span><span class="dest-sub">through the black hole</span></span>
-        <aside class="card portal" id="portal" inert>
-          <p class="label reveal" style="--i:0">event horizon</p>
-          <p class="reveal" style="--i:1">nothing past this point yet. for now, enjoy</p>
-          <a class="portal-link reveal" style="--i:2" href="https://fuzzonaut.itch.io" target="_blank" rel="noopener">fuzzonaut.itch.io ↗</a>
-        </aside>
+        <a class="dest" href="https://fuzzonaut.itch.io" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="dest-name">games <i>↗</i></span><span class="dest-sub">through the black hole</span></a>
       </div>
 
       <!-- Blog: a comet bound to the black hole, on a Kepler ellipse in the plane of its accretion disk. -->
@@ -116,19 +111,14 @@
         <span class="ping" aria-hidden="true"></span>
         <span class="reticle" aria-hidden="true"></span>
         <div class="bob">
-          <button class="orbit" id="orbit" type="button" aria-label="Kavram Yörüngesi: a satellite in orbit" aria-expanded="false" aria-controls="signal">
+          <a class="orbit" id="orbit" href="projects/" aria-label="Projects: things I've launched">
             <span class="sat-wave"></span>
             <span class="sat-wave"></span>
             <span class="sat-wave"></span>
             <span class="sat" id="sat"></span>
-          </button>
+          </a>
         </div>
-        <span class="dest" aria-hidden="true"><span class="dest-name">kavram yörüngesi <i>→</i></span><span class="dest-sub">turkish ai glossary</span></span>
-        <aside class="card portal signal" id="signal" inert>
-          <p class="label reveal" style="--i:0">signal intercepted</p>
-          <p class="reveal" style="--i:1">first object to reach a stable orbit: a turkish ai glossary. 171 terms gathered around their centre words like k-means clusters. grab a pin, pull it, let it snap back.</p>
-          <a class="portal-link reveal" style="--i:2" href="kavram-yorungesi/">kavram yörüngesi →</a>
-        </aside>
+        <a class="dest" href="projects/" tabindex="-1" aria-hidden="true"><span class="dest-name">projects <i>→</i></span><span class="dest-sub">things i've launched</span></a>
       </div>
     </nav>
 

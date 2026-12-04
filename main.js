@@ -8,7 +8,6 @@
   const astro = document.getElementById('astronaut');
   const root = document.documentElement;
   const hole = document.getElementById('blackhole');
-  const portal = document.getElementById('portal');
 
   // ---------- name bitmap: blocky letters, each cell rendered as SUB x SUB dots ----------
   const GLYPHS = {
@@ -308,7 +307,7 @@
       x = ((x % W) + W) % W;
       y = ((y % H) + H) % H;
       if (gravity > 0.01) {
-        // Stars near the black hole get dragged toward it (harder while the portal is open)
+        // Stars near the black hole get dragged toward it (harder while it is hovered or focused)
         const dx = bhX - x;
         const dy = bhY - y;
         const d = Math.hypot(dx, dy);
@@ -572,50 +571,12 @@
     requestAnimationFrame(frame);
   }
 
-  // ---------- sky-map destinations with a card (black hole, satellite): hover, tap, or keyboard ----------
-  // Hovering anywhere on the slot (object, label or the open card) keeps the card open; touch and keyboard toggle.
-  function cardSlot(slot, button, card, onChange) {
-    let open = false;
-    let timer = 0;
-    const set = (v) => {
-      clearTimeout(timer);
-      if (v === open) return;
-      open = v;
-      if (v) fitCard(card);
-      card.classList.toggle('open', v);
-      card.inert = !v;
-      button.setAttribute('aria-expanded', String(v));
-      if (onChange) onChange(v);
-    };
-    slot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') set(true); });
-    slot.addEventListener('pointerleave', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      clearTimeout(timer);
-      timer = setTimeout(() => set(false), 450);
-    });
-    // Mouse already opened it on hover, so a click keeps it open.
-    const toggle = (e) => set(e.pointerType === 'mouse' || !open);
-    button.addEventListener('click', toggle);
-    slot.querySelector('.dest').addEventListener('click', toggle);
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { set(false); button.focus(); } });
-    document.addEventListener('pointerdown', (e) => { if (open && !slot.contains(e.target)) set(false); });
-  }
-  // Slide a card sideways so it stays fully on screen.
-  function fitCard(card) {
-    // Open below the object, or above it when the object is low on the screen.
-    const slotBox = card.parentElement.getBoundingClientRect();
-    card.classList.toggle('up', slotBox.top + slotBox.height / 2 > innerHeight * 0.55);
-    card.style.setProperty('--shift', '0px');
-    const r = card.getBoundingClientRect();
-    const m = 12;
-    const vw = document.documentElement.clientWidth; // innerWidth grows with any overflow on phones
-    const shift = r.left < m ? m - r.left : r.right > vw - m ? vw - m - r.right : 0;
-    card.style.setProperty('--shift', `${shift.toFixed(1)}px`);
-  }
-  cardSlot(document.getElementById('slot-bh'), hole, portal, (v) => { portalOpen = v; });
-  // Closed cards still take up space, so keep them on screen too (or the page grows sideways on phones).
-  const fitCards = () => document.querySelectorAll('.field .card').forEach(fitCard);
-  addEventListener('resize', fitCards);
+  // ---------- the black hole pulls harder on the stars while you hover or focus it ----------
+  const bhSlot = document.getElementById('slot-bh');
+  bhSlot.addEventListener('pointerenter', () => { portalOpen = true; });
+  bhSlot.addEventListener('pointerleave', () => { portalOpen = false; });
+  hole.addEventListener('focus', () => { portalOpen = true; });
+  hole.addEventListener('blur', () => { portalOpen = false; });
 
   // ---------- pixel-art satellite (bottom-left): solar panels, body, antenna with a blinking light ----------
   const SAT = [
@@ -658,9 +619,6 @@
     let blink = 0;
     setInterval(() => drawSatellite(++blink % 4 !== 0), 450); // on, on, on, off
   }
-
-  // ---------- satellite: opens the intercepted-signal card ----------
-  cardSlot(document.getElementById('slot-sat'), document.getElementById('orbit'), document.getElementById('signal'));
 
   // ---------- pocket solar system: grows out of its slot in the sky map to the centre of the screen ----------
   const system = document.getElementById('system');
@@ -706,7 +664,7 @@
   // Montgomery's choreography). One period is integrated with Newtonian gravity at load time, so the speeding
   // up through the crossing and the slowing down at the far ends are real orbital mechanics; the three bodies
   // are the same path a third of a period apart. Time slows as the pointer nears a body and stops on hover,
-  // focus, or while a card or the solar system is open, so they stay easy to click.
+  // focus, or while the solar system is open, so they stay easy to click.
   const ORBIT = (() => {
     const T = 6.32591398, N = 1200, SUB = 20, dt = T / (N * SUB);
     let p = [[0.97000436, -0.24308753], [-0.97000436, 0.24308753], [0, 0]];
@@ -817,9 +775,9 @@
 
   function flyMenu(f) {
     if (!fit || reduceMotion) return;
-    // Hold still while anything is open, hovered or focused; otherwise slow down as the pointer closes in.
+    // Hold still while the solar system is open or something is hovered or focused; otherwise slow down as the pointer closes in.
     let target = 1;
-    const held = sysOpen || field.querySelector('.card.open, .slot:hover') || field.contains(document.activeElement);
+    const held = sysOpen || field.querySelector('.slot:hover') || field.contains(document.activeElement);
     if (held) target = 0;
     else if (pointer) {
       const fr = field.getBoundingClientRect();
@@ -838,7 +796,6 @@
   }
   addEventListener('resize', fitOrbit);
   fitOrbit();
-  fitCards();
 
   layout();
   requestAnimationFrame(frame);

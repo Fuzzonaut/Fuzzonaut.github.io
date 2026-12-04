@@ -51,7 +51,7 @@ a:hover, a:focus-visible { color: var(--amber); text-decoration-color: var(--amb
 
 /* list of posts */
 .posts { display: grid; gap: 2.5rem; padding: 0; list-style: none; }
-.post-item time { color: var(--muted); font-size: .75rem; letter-spacing: .12em; }
+.post-item :is(time, .tag) { color: var(--muted); font-size: .75rem; letter-spacing: .12em; }
 .post-item h2 { margin: .2rem 0 .4rem; font-size: 1.15rem; line-height: 1.4; }
 .post-item h2 a { text-decoration: none; }
 .post-item h2 a::after { content: " →"; color: var(--amber); }
