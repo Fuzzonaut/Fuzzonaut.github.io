@@ -742,6 +742,25 @@
   let timeScale = reduceMotion ? 0 : 1;
   let fit = null;            // maps orbit units to px inside the field
 
+  // The blog is a comet bound to the black hole: a Kepler ellipse (fast at periapsis, slow far out) lying in
+  // the plane of the accretion disk, so it is seen squashed and tilted the same way and slips behind the hole
+  // on the far side. Its tail always points away from the hole.
+  const comet = { el: document.getElementById('slot-blog'), size: 0, M: 2.2 };
+  const COMET_SECONDS = 24, COMET_E = 0.32, DISK_TILT = (-18 * Math.PI) / 180, DISK_FLAT = 0.32;
+  function cometOffset() {
+    const a = bodies[1].size * 1.18;
+    let E = comet.M; // Kepler's equation, M = E - e sin E, by Newton's method
+    for (let i = 0; i < 6; i++) E -= (E - COMET_E * Math.sin(E) - comet.M) / (1 - COMET_E * Math.cos(E));
+    const x = a * (Math.cos(E) - COMET_E);
+    const y = a * Math.sqrt(1 - COMET_E * COMET_E) * Math.sin(E);
+    const sy = y * DISK_FLAT; // the far half of the orbit is the upper half of the squashed ellipse
+    return {
+      dx: x * Math.cos(DISK_TILT) - sy * Math.sin(DISK_TILT),
+      dy: x * Math.sin(DISK_TILT) + sy * Math.cos(DISK_TILT),
+      behind: y < 0,
+    };
+  }
+
   const orbitAt = (ph) => {
     const x = (((ph % 1) + 1) % 1) * ORBIT.length;
     const k = Math.floor(x), u = x - k;
@@ -754,6 +773,7 @@
   function fitOrbit() {
     const W = field.clientWidth, H = field.clientHeight;
     for (const b of bodies) b.size = b.el.offsetWidth;
+    comet.size = comet.el.offsetWidth;
     const big = Math.max(...bodies.map((b) => b.size));
     const head = field.querySelector('.field-head');
     const top = head.offsetTop + head.offsetHeight + big / 2 + 16;
@@ -788,6 +808,13 @@
       b.el.style.left = `${(x - b.size / 2).toFixed(1)}px`;
       b.el.style.top = `${(y - b.size / 2).toFixed(1)}px`;
     });
+    const [hx, hy] = toField(orbitAt(phase + 1 / 3)); // the black hole
+    const o = cometOffset();
+    comet.el.style.left = `${(hx + o.dx - comet.size / 2).toFixed(1)}px`;
+    comet.el.style.top = `${(hy + o.dy - comet.size / 2).toFixed(1)}px`;
+    comet.el.style.setProperty('--tail', `${((Math.atan2(o.dy, o.dx) * 180) / Math.PI).toFixed(1)}deg`);
+    comet.el.classList.toggle('behind', o.behind);
+    comet.el.classList.toggle('left', o.dx < 0);
   }
 
   function flyMenu(f) {
@@ -798,7 +825,7 @@
     if (held) target = 0;
     else if (pointer) {
       const fr = field.getBoundingClientRect();
-      for (const b of bodies) {
+      for (const b of [...bodies, comet]) {
         const r = b.el.getBoundingClientRect();
         const gap = Math.hypot(pointer.x - (r.left + r.width / 2), pointer.y - (r.top + r.height / 2)) - b.size / 2;
         target = Math.min(target, smooth(clamp01((gap - 10) / 220)));
@@ -808,6 +835,7 @@
     timeScale = held ? 0 : timeScale + (target - timeScale) * Math.min(1, 0.08 * f);
     if (timeScale < 0.002) return;
     phase += (timeScale * f) / (60 * ORBIT_SECONDS);
+    comet.M = (comet.M + (timeScale * f * Math.PI * 2) / (60 * COMET_SECONDS)) % (Math.PI * 2);
     placeBodies();
   }
   addEventListener('resize', fitOrbit);

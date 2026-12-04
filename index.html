@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://fuzzonaut.me/">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%2305060b'/%3E%3Ccircle cx='5' cy='5' r='1.6' fill='%23ffae5c'/%3E%3Ccircle cx='11' cy='5' r='1.6' fill='%23ff7aa8'/%3E%3Ccircle cx='5' cy='11' r='1.6' fill='%23ff7aa8'/%3E%3Ccircle cx='11' cy='11' r='1.6' fill='%23a98bff'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
   <script>
     // Galaxy intro: once per session, never with reduced motion. Set before first paint so the page doesn't flash.
     try {
@@ -20,7 +20,7 @@
       }
     } catch (e) {}
   </script>
-  <script src="main.js?v=13" defer></script>
+  <script src="main.js?v=14" defer></script>
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -99,6 +99,16 @@
           <p class="reveal" style="--i:1">nothing past this point yet. for now, enjoy</p>
           <a class="portal-link reveal" style="--i:2" href="https://fuzzonaut.itch.io" target="_blank" rel="noopener">fuzzonaut.itch.io ↗</a>
         </aside>
+      </div>
+
+      <!-- Blog: a comet bound to the black hole, on a Kepler ellipse in the plane of its accretion disk. -->
+      <div class="slot slot-blog" id="slot-blog">
+        <span class="reticle" aria-hidden="true"></span>
+        <a class="comet" id="comet" href="blog/" aria-label="Blog: field notes">
+          <span class="comet-tail"></span>
+          <span class="comet-head"></span>
+          <span class="dest" aria-hidden="true"><span class="dest-name">blog <i>→</i></span><span class="dest-sub">field notes</span></span>
+        </a>
       </div>
 
       <div class="slot slot-sat" id="slot-sat">
