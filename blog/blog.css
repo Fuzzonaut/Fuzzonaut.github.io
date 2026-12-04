@@ -56,8 +56,17 @@ a:hover, a:focus-visible { color: var(--amber); text-decoration-color: var(--amb
 .post-item h2 a { text-decoration: none; }
 .post-item h2 a::after { content: " →"; color: var(--amber); }
 .post-item p { font-size: .92rem; }
+.post-item:has(.thumb) { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.thumb img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+@media (max-width: 480px) { .post-item:has(.thumb) { grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; } }
 
 /* a single post */
+.post figure { margin: 2rem 0; }
+.post figure img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+.cover { margin-top: 0; }
+.cover img { max-height: 78vh; object-fit: cover; }
+.post-body .lead { color: var(--fg); font-size: 1.05rem; font-style: italic; }
+.post-body .signoff { color: var(--muted); }
 .post h1 { color: var(--fg); }
 .post .meta { color: var(--muted); font-size: .78rem; letter-spacing: .12em; }
 .post-body > * + * { margin-top: 1.2rem; }
