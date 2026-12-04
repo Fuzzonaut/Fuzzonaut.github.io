@@ -67,6 +67,10 @@ a:hover, a:focus-visible { color: var(--amber); text-decoration-color: var(--amb
 .cover img { max-height: 78vh; object-fit: cover; }
 .post-body .lead { color: var(--fg); font-size: 1.05rem; font-style: italic; }
 .post-body .signoff { color: var(--muted); }
+.post sup a { color: var(--amber); text-decoration: none; padding: 0 .15em; }
+.footnote { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px dashed var(--line); color: var(--muted); font-size: .82rem; line-height: 1.7; }
+.footnote a { color: var(--amber); text-decoration: none; margin-right: .3em; }
+:target { scroll-margin-top: 2rem; }
 .post h1 { color: var(--fg); }
 .post .meta { color: var(--muted); font-size: .78rem; letter-spacing: .12em; }
 .post-body > * + * { margin-top: 1.2rem; }
