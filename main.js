@@ -649,6 +649,124 @@
     if (open) setTimeout(() => sysSun.focus({ preventScroll: true }), reduceMotion ? 0 : 500);
     else sysOpenBtn.focus({ preventScroll: true });
   }
+
+  // Pixel-art planets and sun, shaded a pixel at a time: a lit sphere quantised to four tones with ordered
+  // dithering, plus each planet's own surface (a spot, bands, craters, a ring) turning slowly.
+  const PX = 3;                // screen pixels per art pixel, at full size
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((b) => (b + 0.5) / 16);
+  const LIGHT = [-0.55, -0.6, 0.58].map((c, _, l) => c / Math.hypot(...l));
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mixRgb = (a, b, t) => a.map((c, i) => Math.round(c + (b[i] - c) * t));
+  const wrapPi = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  function pixelCanvas(cols, rows, px) {
+    const c = document.createElement('canvas');
+    c.width = cols;
+    c.height = rows;
+    c.className = 'px-art';
+    c.style.width = `${cols * px}px`;
+    c.style.height = `${rows * px}px`;
+    c.setAttribute('aria-hidden', 'true');
+    return c;
+  }
+  function put(img, i, col, alpha = 255) {
+    img.data[i] = col[0]; img.data[i + 1] = col[1]; img.data[i + 2] = col[2]; img.data[i + 3] = alpha;
+  }
+  const CRATERS = [[0.4, 0.3, 0.32], [2.2, -0.35, 0.42], [3.9, 0.15, 0.26], [5.1, -0.1, 0.36], [1.3, -0.55, 0.22]];
+  const pixelPlanets = [...system.querySelectorAll('.sys-planet')].map((el) => {
+    const look = el.dataset.look;
+    const v = (k) => el.style.getPropertyValue(k).trim();
+    const [c1, c2, c3] = [rgb(v('--c1')), rgb(v('--c2')), rgb(v('--c3'))];
+    const tones = [mixRgb(c3, [8, 8, 20], 0.35), c3, c2, mixRgb(c2, c1, 0.5), c1];
+    const n = Math.round(parseFloat(v('--size')) / PX);
+    const w = look === 'ring' ? Math.round(n * 2) : n;
+    const h = look === 'ring' ? n + 4 : n;
+    const canvas = pixelCanvas(w, h, PX);
+    el.prepend(canvas);
+    el.classList.add('px');
+    return { look, tones, n, w, h, ctx: canvas.getContext('2d'), spin: 0.5 + Math.random() };
+  });
+  function drawPlanet(p, t) {
+    const { n, w, h, tones, look } = p;
+    const img = p.ctx.createImageData(w, h);
+    const r = n / 2, turn = t * 0.25 * p.spin;
+    const tilt = -0.28, ct = Math.cos(tilt), st = Math.sin(tilt);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      const X = (x + 0.5 - w / 2) / r, Y = (y + 0.5 - h / 2) / r, d2 = X * X + Y * Y;
+      const dither = BAYER[(y & 3) * 4 + (x & 3)];
+      let ring = null;
+      if (look === 'ring') {
+        const rx = X * ct + Y * st, ry = (-X * st + Y * ct) / 0.38, e = Math.hypot(rx, ry);
+        if (e > 1.3 && e < 1.95 && !(e > 1.6 && e < 1.68)) ring = { front: ry > 0, e };
+      }
+      const onPlanet = d2 <= 1;
+      if (ring && (ring.front || !onPlanet)) {
+        const shade = ring.e < 1.6 ? 3 : 2;
+        put(img, i, tones[shade - (dither < 0.25 ? 1 : 0)]);
+        continue;
+      }
+      if (!onPlanet) continue;
+      const z = Math.sqrt(1 - d2);
+      let lit = Math.max(0, X * LIGHT[0] + Y * LIGHT[1] + z * LIGHT[2]);
+      let val = 0.1 + 0.95 * lit;
+      const lat = Math.asin(Y), lon = Math.atan2(X, z) + turn;
+      if (look === 'bands') val += 0.2 * Math.sin(lat * 8 + 0.7 * Math.sin(lon * 2));
+      if (look === 'ring') val += 0.1 * Math.sin(lat * 6 + 1);
+      if (look === 'spot') {
+        const dl = wrapPi(lon - 1), dp = lat + 0.35;
+        if (dl * dl + dp * dp * 3 < 0.18) val -= 0.3;
+        if (lat < -0.95) val += 0.35; // polar cap
+      }
+      if (look === 'craters') for (const [cl, cp, cr] of CRATERS) {
+        const dl = wrapPi(lon - cl) * Math.cos(lat), dp = lat - cp, dd = Math.hypot(dl, dp);
+        if (dd < cr * 0.7) val -= 0.28; else if (dd < cr) val += 0.12;
+      }
+      if (ring && !ring.front && Y > 0) val -= 0.15;
+      const level = Math.max(0, Math.min(4, Math.floor(val * 4.2 + dither - 0.5)));
+      put(img, i, tones[level]);
+    }
+    p.ctx.putImageData(img, 0, 0);
+  }
+  // The sun: a dithered disc with boiling granules and short rays that flicker in turns.
+  const SUN_R = 12.5, SUN_N = 38;
+  const sunTones = ['#c24a5c', '#ff7a5c', '#ffae5c', '#ffd59a', '#fff3df'].map(rgb);
+  const sunCanvas = pixelCanvas(SUN_N, SUN_N, 4);
+  sysSun.append(sunCanvas);
+  sysSun.classList.add('px');
+  const sunCtx = sunCanvas.getContext('2d');
+  const grain = (x, y, k) => { const s = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453; return s - Math.floor(s); };
+  function drawSun(t) {
+    const img = sunCtx.createImageData(SUN_N, SUN_N);
+    const k = Math.floor(t * 3);
+    for (let y = 0; y < SUN_N; y++) for (let x = 0; x < SUN_N; x++) {
+      const i = (y * SUN_N + x) * 4;
+      const X = x + 0.5 - SUN_N / 2, Y = y + 0.5 - SUN_N / 2, d = Math.hypot(X, Y) / SUN_R;
+      const dither = BAYER[(y & 3) * 4 + (x & 3)];
+      if (d <= 1) {
+        const val = 1.02 - 0.7 * d * d + 0.12 * (grain(x, y, k) - 0.5) - 0.12 * ((X + Y) / SUN_R / 2);
+        put(img, i, sunTones[Math.max(0, Math.min(4, Math.floor(val * 4.4 + dither - 0.5)))]);
+        continue;
+      }
+      if (d < 1.1 && dither < 0.55) { put(img, i, sunTones[1]); continue; }
+      // rays: sixteen spokes, the long and short ones trading places
+      const a = Math.atan2(Y, X), spoke = Math.round(a / (Math.PI / 8)), da = a - spoke * (Math.PI / 8);
+      const across = Math.abs(Math.sin(da)) * Math.hypot(X, Y);
+      const long = (spoke + k) % 2 === 0;
+      const len = long ? 1.42 : 1.24;
+      if (across < 0.55 && d < len) put(img, i, sunTones[d < 1.22 ? 2 : 1], d < 1.3 ? 255 : 190);
+    }
+    sunCtx.putImageData(img, 0, 0);
+  }
+  function drawPixelSystem(t) {
+    for (const p of pixelPlanets) drawPlanet(p, t);
+    drawSun(t);
+  }
+  drawPixelSystem(0);
+  if (!reduceMotion) {
+    const born = performance.now();
+    setInterval(() => drawPixelSystem((performance.now() - born) / 1000), 160);
+  }
+
   sysOpenBtn.addEventListener('click', () => setSystem(true));
   sysSlot.querySelector('.dest').addEventListener('click', () => setSystem(true));
   sysSun.addEventListener('click', () => setSystem(false));

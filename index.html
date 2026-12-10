@@ -14,7 +14,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="style.css?v=17">
   <script>
     // Galaxy intro: once per session, never with reduced motion. Set before first paint so the page doesn't flash.
     try {
@@ -23,7 +23,7 @@
       }
     } catch (e) {}
   </script>
-  <script src="main.js?v=16" defer></script>
+  <script src="main.js?v=17" defer></script>
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -67,16 +67,16 @@
           </div>
           <div class="sys-body" id="sys-body" inert>
             <div class="sys-orbit" style="--r:118px;--period:22s;--start:30deg">
-              <a class="sys-planet" href="https://x.com/fuzzonaut" target="_blank" rel="me noopener" aria-label="X: @fuzzonaut (opens in a new tab)" style="--size:34px;--c1:#ffe2c2;--c2:#ff7aa8;--c3:#8a3b66"><span class="sys-label">x</span></a>
+              <a class="sys-planet" data-look="spot" href="https://x.com/fuzzonaut" target="_blank" rel="me noopener" aria-label="X: @fuzzonaut (opens in a new tab)" style="--size:34px;--c1:#ffe2c2;--c2:#ff7aa8;--c3:#8a3b66"><span class="sys-label">x</span></a>
             </div>
             <div class="sys-orbit" style="--r:166px;--period:34s;--start:160deg">
-              <a class="sys-planet" href="https://github.com/Fuzzonaut" target="_blank" rel="me noopener" aria-label="GitHub: Fuzzonaut (opens in a new tab)" style="--size:46px;--c1:#e2d8ff;--c2:#a98bff;--c3:#3f2f7a"><span class="sys-label">github</span></a>
+              <a class="sys-planet" data-look="ring" href="https://github.com/Fuzzonaut" target="_blank" rel="me noopener" aria-label="GitHub: Fuzzonaut (opens in a new tab)" style="--size:46px;--c1:#e2d8ff;--c2:#a98bff;--c3:#3f2f7a"><span class="sys-label">github</span></a>
             </div>
             <div class="sys-orbit" style="--r:216px;--period:48s;--start:250deg">
-              <a class="sys-planet" href="https://www.linkedin.com/in/b%C3%BCr%C3%A7ehan-akta%C5%9F/" target="_blank" rel="me noopener" aria-label="LinkedIn (opens in a new tab)" style="--size:40px;--c1:#d6fff6;--c2:#5fd1bf;--c3:#1d5a5e"><span class="sys-label">linkedin</span></a>
+              <a class="sys-planet" data-look="bands" href="https://www.linkedin.com/in/b%C3%BCr%C3%A7ehan-akta%C5%9F/" target="_blank" rel="me noopener" aria-label="LinkedIn (opens in a new tab)" style="--size:40px;--c1:#d6fff6;--c2:#5fd1bf;--c3:#1d5a5e"><span class="sys-label">linkedin</span></a>
             </div>
             <div class="sys-orbit" style="--r:266px;--period:66s;--start:80deg">
-              <a class="sys-planet" href="https://huggingface.co/fuzzonaut" target="_blank" rel="me noopener" aria-label="Hugging Face: fuzzonaut (opens in a new tab)" style="--size:30px;--c1:#fff3cf;--c2:#ffc65c;--c3:#8a5a1d"><span class="sys-label">hugging face</span></a>
+              <a class="sys-planet" data-look="craters" href="https://huggingface.co/fuzzonaut" target="_blank" rel="me noopener" aria-label="Hugging Face: fuzzonaut (opens in a new tab)" style="--size:30px;--c1:#fff3cf;--c2:#ffc65c;--c3:#8a5a1d"><span class="sys-label">hugging face</span></a>
             </div>
             <button class="sys-sun" id="sys-sun" type="button" aria-label="Close the solar system"></button>
             <p class="sys-hint">every planet is somewhere to find me. tap the sun to fly back.</p>

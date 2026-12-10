@@ -484,6 +484,25 @@ body::before {
 .sys-planet[aria-disabled="true"] { cursor: default; }
 .sys-planet[href] { cursor: pointer; }
 .system.open .sys-planet:hover, .sys-planet:focus-visible { scale: 1.15; }
+/* Pixel art (drawn by main.js): the sprite replaces the gradient. Smooth while the system is tiny in its slot,
+   crisp pixels once it has flown open. */
+.px-art {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.system.open .px-art { image-rendering: pixelated; }
+.sys-planet.px { background: none; }
+.sys-sun.px { background: none; box-shadow: none; }
+.sys-sun.px::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 60px 6px rgba(255, 174, 92, .22);
+}
 .sys-planet:focus-visible { outline: 1px dashed var(--amber); outline-offset: 6px; }
 
 /* Hovering any planet holds the whole system still, so it is easy to click. */
